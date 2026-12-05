@@ -174,7 +174,7 @@ svg.mm{display:block; width:100%; min-width:720px; height:auto; max-height:640px
 .matcard ul{margin:0; padding-left:18px; font-size:.95em}
 .matcard .go{font-weight:700; text-decoration:none; margin-top:auto}
 .matcard .go:hover{text-decoration:underline}
-.matcard.flash,.kk.flash,.task.flash,.mini.flash{animation:flash 1.6s ease-out}
+.matcard.flash,.kk.flash,.task.flash,.mini.flash,.opx.flash,.opb.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 .slots{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
 .slots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -328,16 +328,26 @@ table.wt{border-collapse:collapse; margin:4px auto}
 .opzs{border-top:1px solid var(--line); padding-top:10px}
 .opd{padding:9px 18px 10px; margin:0 0 12px; overflow-x:auto; overflow-y:hidden; box-shadow:var(--shadow)}
 .opd .lbl{--fc:var(--c)}
-.opb{border-left-color:var(--line); padding:9px 18px 11px; margin:0 0 10px}
-.opb h3{margin:0; font-size:1.02em}
+.opb{border-left-color:var(--line); margin:0 0 8px}
+.opbb{padding:6px 18px 11px 40px}
 .opf{overflow-x:auto; overflow-y:hidden}
 .opz .katex-display,.opd .katex-display,.opb .katex-display{margin:.45em 0}
 .opf .katex-display,.opf .katex-display>.katex{text-align:left}
 @media (max-width:640px){ .opr{grid-template-columns:minmax(0,1fr)} }
 .oplead{margin:0 0 14px; max-width:92ch}
-.opx{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); box-shadow:var(--shadow); margin:0 0 18px; scroll-margin-top:84px}
-.opx>header{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:12px 20px 10px; border-bottom:1px solid var(--line)}
-.opx>header h3{margin:0; font-size:1.12em}
+.opx{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); box-shadow:var(--shadow); margin:0 0 10px; scroll-margin-top:84px}
+.opx>summary,.opb>summary{list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.opx>summary{padding:11px 20px}
+.opb>summary{padding:8px 18px}
+.opx>summary::-webkit-details-marker,.opb>summary::-webkit-details-marker{display:none}
+.opx>summary::before,.opb>summary::before{content:"\25B8"; color:var(--muted); font-size:13px; width:12px}
+.opx[open]>summary::before,.opb[open]>summary::before{content:"\25BE"}
+.opx[open]>summary{border-bottom:1px solid var(--line)}
+.opb[open]>summary{border-bottom:1px dashed var(--line)}
+.opx>summary:hover,.opb>summary:hover{background:var(--bg)}
+.exh{font-weight:700}
+.blockh .exall{margin-left:auto; align-self:center; font-weight:500; letter-spacing:0}
+.opx .exh{font-size:1.12em} .opb .exh{font-size:1.02em}
 .opxn{font-size:10.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:#fff; background:var(--c); padding:1px 7px; white-space:nowrap}
 [data-theme="dark"] .opxn{color:#0f141b}
 .opxr{display:grid; grid-template-columns:170px minmax(0,1fr); gap:0 20px; padding:18px 20px; align-items:start}
@@ -357,8 +367,9 @@ table.wt.rel{margin:0}
 .wt.rel td.n{color:var(--muted)}
 .extag{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
 .exr{font-size:11.5px; font-weight:700; padding:1px 8px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
-.exr.r-gut{color:var(--s3); border-color:var(--s3)} .exr.r-ok{color:var(--s4); border-color:var(--s4)} .exr.r-schlecht{color:var(--s2); border-color:var(--s2)}
-.opbh{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.exr.on{border-color:transparent; padding:0; font-size:14px; letter-spacing:1px}
+.exr .st{color:var(--s4)} .exr .st0{color:var(--muted); opacity:.3}
+.exr b{font-size:11px; letter-spacing:0; margin-left:6px}
 .opb{scroll-margin-top:84px}
 .extab{border:1px solid var(--line); background:var(--panel)}
 .exrow{display:grid; grid-template-columns:160px 40px minmax(0,1.3fr) 160px minmax(0,2fr); gap:0 12px; padding:7px 14px; align-items:baseline; text-decoration:none; color:var(--ink); font-size:.95em}
@@ -457,7 +468,9 @@ const DESIGN_NOTES = [
   { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Ganz konkrete Beispiele direkt unter der Kurzkarte",
     x:"Bei den Operatoren steht unter Salopp · Schreibweise · Wozu zuerst ein ganz offensichtliches Beispiel: kleine endliche Menge, Regel, alles ausgeschrieben (bei ∼ die Tabelle aller Paare und die Menge R). Übersichtlich, Schritt für Schritt, mit viel Platz." },
   { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Beispiele mit Tag und Userrating",
-    x:"Jedes Beispiel der Operator-Seiten trägt einen Tag (#sim-quadrat) und den Status „noch kein Userrating“ oder die Bewertung des Nutzers. Übersicht aller Beispiele unter „Besondere Operatoren“. Bewertungen werden nur dokumentiert; überarbeitet wird gesammelt auf Ansage." },
+    x:"Jedes Beispiel der Operator-Seiten trägt einen Tag (#sim-quadrat) und den Status „noch kein Userrating“ oder die Bewertung des Nutzers in Sternen (0 bis 5). Übersicht aller Beispiele unter „Besondere Operatoren“. Bewertungen werden nur dokumentiert; überarbeitet wird gesammelt auf Ansage." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Beispiele einklappbar, standardmäßig zu",
+    x:"Alle Beispiele der Operator-Seiten sind Klappkarten. Zugeklappt sichtbar: Titel, Tag und Sterne. Pro Block ein Knopf „Alle aufklappen“; ein Link aus der Bewertungsübersicht öffnet das Beispiel direkt." },
   { d:"2026-12-05", s:"offen", t:"Inbox in der Kopfzeile (Postkasten für unterwegs)",
     x:"Feld „Inbox“ mittig in der Kopfzeile, dahinter ein schlichtes Overlay: Nachricht schreiben oder diktieren, Dateien anhängen (begrenzte Größe, geht auch ohne Datei), senden. Ein Einwurf für alles, was später gemeinsam gesichtet und vielleicht umgesetzt wird — die Website selbst wird von unterwegs nicht verändert. Vorschlag zur Bauart: eigenes privates GitHub-Repository als Postkasten, Zugang über ein Token nur für dieses Repository, das nur auf dem Handy liegt; Diktat über das Mikrofon der Tastatur, eigener Mikro-Knopf zusätzlich möglich; etwa 10 MB pro Datei (Obergrenze der Schnittstelle vor dem Bau nachlesen). Voraussetzungen: GitHub Pages einschalten, Postkasten und Token einmal einrichten. Alternative ohne Bau: Ordner „Inbox“ im OneDrive-Projektordner. Erst bauen, wenn es angesagt wird." },
   { d:"2026-12-05", s:"behalten", t:"Leitbild: ruhig und penibel aufgeräumt",
@@ -898,8 +911,12 @@ function renderRezept(key){
 const OP_COL = "#475569";
 const OPS = {};
 OPERATOREN.forEach(o => { OPS[o.key] = o; o.href = `#/operator/${o.key}`; });
-const RATING = { gut:"✓ gut", ok:"○ geht so", schlecht:"✗ hilft nicht" };
-const exChips = b => `<span class="extag" title="Tag dieses Beispiels — zum Bewerten nennen">#${b.id}</span><span class="exr${b.rating ? " r-" + b.rating : ""}">${RATING[b.rating] || "noch kein Userrating"}</span>`;
+const hatRating = b => Number.isInteger(b.rating) && b.rating >= 0 && b.rating <= 5;
+const exRate = b => hatRating(b)
+  ? `<span class="exr on" title="Userrating: ${b.rating} von 5 Sternen"><span class="st">${"★".repeat(b.rating)}</span><span class="st0">${"★".repeat(5 - b.rating)}</span><b>${b.rating}/5</b></span>`
+  : `<span class="exr">noch kein Userrating</span>`;
+const exAll = sel => `<button class="btn sm exall" data-act="exall" data-sel="${sel}">Alle aufklappen</button>`;
+const exChips = b => `<span class="extag" title="Tag dieses Beispiels — zum Bewerten nennen">#${b.id}</span>${exRate(b)}`;
 const opBeispiele = o => (o.konkret || []).concat(o.bsp || []);
 function renderOperatoren(){
   let h = crumbs([["#/", "Übersicht"], [null, "Besondere Operatoren"]]) +
@@ -910,10 +927,10 @@ function renderOperatoren(){
     if(list.length) h += `<div class="blockh">${g[0]}</div><div class="htiles">` + list.map(o =>
       `<a class="htile" style="--hc:${g[1]}" href="${o.href}"><span class="hi op">${o.sym}</span><span class="hb"><span class="ht">${o.name} <span class="opl">„${o.lies}“</span></span><small>${o.tag}</small></span></a>`).join("") + `</div>`;
   });
-  const ex = OPERATOREN.flatMap(o => opBeispiele(o).map(b => ({ o, b }))), rated = ex.filter(e => e.b.rating).length;
+  const ex = OPERATOREN.flatMap(o => opBeispiele(o).map(b => ({ o, b }))), rated = ex.filter(e => hatRating(e.b)).length;
   h += `<div class="blockh">Beispiele und Bewertungen <small>${ex.length} Beispiele · ${rated} bewertet · ${ex.length - rated} noch ohne Userrating</small></div>
-     <p class="sub" style="margin-top:0">Jedes Beispiel trägt einen Tag wie <code>#sim-quadrat</code>. Tag nennen und sagen, wie gut es funktioniert hat — die Bewertung wird hier eingetragen; überarbeitet werden die Beispiele später gesammelt.</p>
-     <div class="extab">` + ex.map(e => `<a class="exrow" href="${e.o.href}/x-${e.b.id}"><span class="extag">#${e.b.id}</span><span class="exo">${e.o.sym}</span><span>${e.b.t}</span><span class="exr${e.b.rating ? " r-" + e.b.rating : ""}">${RATING[e.b.rating] || "noch kein Userrating"}</span><span class="exn">${e.b.notiz || ""}</span></a>`).join("") + `</div>`;
+     <p class="sub" style="margin-top:0">Jedes Beispiel trägt einen Tag wie <code>#sim-quadrat</code>. Tag nennen und Sterne dazu sagen (0 bis 5) — die Bewertung wird hier eingetragen; überarbeitet werden die Beispiele später gesammelt.</p>
+     <div class="extab">` + ex.map(e => `<a class="exrow" href="${e.o.href}/x-${e.b.id}"><span class="extag">#${e.b.id}</span><span class="exo">${e.o.sym}</span><span>${e.b.t}</span>${exRate(e.b)}<span class="exn">${e.b.notiz || ""}</span></a>`).join("") + `</div>`;
   app.innerHTML = h;
 }
 function renderOperator(key){
@@ -931,17 +948,17 @@ function renderOperator(key){
        <div class="kr w"><span class="lbl">Wozu</span><div>${o.wozu}</div></div>
        ${vis}
      </div></article>`;
-  if((o.konkret || []).length) h += `<div class="blockh">Ganz konkret <small>kleine Menge, alles ausgeschrieben</small></div>` +
+  if((o.konkret || []).length) h += `<div class="blockh">Ganz konkret <small>kleine Menge, alles ausgeschrieben</small>${o.konkret.length > 1 ? exAll(".opx") : ""}</div>` +
      (o.konkretLead ? `<p class="oplead">${o.konkretLead}</p>` : "") +
-     o.konkret.map((b, bi) => `<section class="opx" id="x-${b.id}" style="--c:${col}"><header><span class="opxn">Beispiel ${bi + 1}</span><h3>${b.t}</h3>${exChips(b)}</header>` +
-       b.schritte.map((st, si) => `<div class="opxr"><span class="lbl"><i>${si + 1}</i>${st.l}</span><div class="opxb"><div class="opxt">${st.x || ""}</div>${st.fig ? `<div class="opxf">${FIG[st.fig] ? FIG[st.fig]() : `Skizze „${esc(st.fig)}“ fehlt`}</div>` : ""}</div></div>`).join("") + `</section>`).join("");
+     o.konkret.map((b, bi) => `<details class="opx" id="x-${b.id}" style="--c:${col}"><summary><span class="opxn">Beispiel ${bi + 1}</span><span class="exh">${b.t}</span>${exChips(b)}</summary>` +
+       b.schritte.map((st, si) => `<div class="opxr"><span class="lbl"><i>${si + 1}</i>${st.l}</span><div class="opxb"><div class="opxt">${st.x || ""}</div>${st.fig ? `<div class="opxf">${FIG[st.fig] ? FIG[st.fig]() : `Skizze „${esc(st.fig)}“ fehlt`}</div>` : ""}</div></div>`).join("") + `</details>`).join("");
   if(o.zeile) h += `<div class="blockh">So liest man die Zeile <small>Stück für Stück</small></div>
      <div class="opz" style="--c:${col}"><div class="opzf">\\[${o.zeile}\\]</div>` +
      (o.teile || []).map(t => `<div class="opr"><div>\\(${t[0]}\\)</div><div>${t[1]}</div></div>`).join("") +
      (o.fazit ? `<div class="opzs">${o.fazit}</div>` : "") + `</div>`;
-  h += `<div class="blockh">Genau <small>Definition und Beispiele in sauberer Notation</small></div>
+  h += `<div class="blockh">Genau <small>Definition und Beispiele in sauberer Notation</small>${(o.bsp || []).length > 1 ? exAll(".opb") : ""}</div>
      <div class="opd" style="--c:${col}"><span class="lbl">Definition</span>${o.genau}</div>` +
-     (o.bsp || []).map(b => `<div class="opb" id="x-${b.id}"><div class="opbh"><h3>${b.t}</h3>${exChips(b)}</div><div class="opf">\\[${b.f}\\]</div><div>${b.x}</div></div>`).join("") +
+     (o.bsp || []).map(b => `<details class="opb" id="x-${b.id}"><summary><span class="exh">${b.t}</span>${exChips(b)}</summary><div class="opbb"><div class="opf">\\[${b.f}\\]</div><div>${b.x}</div></div></details>`).join("") +
      (o.achtung ? `<div class="fallen"><span class="lbl" style="--fc:var(--s2)">Achtung</span>${o.achtung}</div>` : "");
   if(links) h += `<div class="tlinks"><span class="lbl">Dazu</span><span>${links}</span></div>`;
   if(ts.length) h += `<div class="blockh">Aufgaben, in denen das Zeichen vorkommt</div><div class="linkgrid">` + ts.map(taskLink).join("") + `</div>`;
@@ -983,6 +1000,11 @@ app.addEventListener("click", e => {
     ts.forEach(x => { x.open = open; });
     b.textContent = open ? "Alle Lösungen einklappen" : "Alle Lösungen aufklappen";
   }
+  else if(b.dataset.act === "exall"){
+    const xs = [...app.querySelectorAll(b.dataset.sel)], open = xs.some(x => !x.open);
+    xs.forEach(x => { x.open = open; });
+    b.textContent = open ? "Alle einklappen" : "Alle aufklappen";
+  }
 });
 app.addEventListener("input", e => {
   if(!e.target.matches(".pin")) return;
@@ -999,7 +1021,7 @@ function scrollToAnchor(anchor){
   if(!el) return;
   for(let d = el; d; d = d.parentElement && d.parentElement.closest("details")) if(d.tagName === "DETAILS") d.open = true;
   el.scrollIntoView({ block:"start" });
-  const fl = el.closest(".task, .kk, .matcard, .mini");
+  const fl = el.closest(".task, .kk, .matcard, .mini, .opx, .opb");
   if(fl){ fl.classList.remove("flash"); void fl.offsetWidth; fl.classList.add("flash"); }
 }
 let VIEW = null;
@@ -1107,6 +1129,7 @@ window.siteCheck = async function(){
   const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.concat(OPERATOREN, OPERATOREN.flatMap(o => (o.konkret || []).flatMap(b => b.schritte))).filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
   const exIds = OPERATOREN.flatMap(o => opBeispiele(o).map(b => b.id));
   exIds.forEach((id, i) => { if(!id || exIds.indexOf(id) !== i) rep.doppelteIds.push("Beispiel-Tag fehlt oder doppelt: " + id); });
+  OPERATOREN.forEach(o => opBeispiele(o).forEach(b => { if(b.rating != null && !hatRating(b)) rep.doppelteIds.push("Userrating ungültig (erlaubt: null oder 0 bis 5): " + b.id); }));
   const files = new Set();
   for(const r of routes){
     show(r);

@@ -22,8 +22,8 @@ Schwesterseite: `..\00_Analysis_1\` (gleiche Bauart, gleiche Design-Regeln). Die
   salopp und intuitiv („salopp gesagt macht das …“), so kurz und genau wie möglich, **keine Alltagsvergleiche**; darunter eine typische
   Zeile Stück für Stück gelesen, dann Definition und Beispiele in genauer Notation. Direkt unter der Kurzkarte steht „Ganz konkret“:
   kleine endliche Menge, Regel, alles ausgeschrieben.
-- **Beispiele haben Tag und Userrating** (`#sim-quadrat`; `rating: null | "gut" | "ok" | "schlecht"`). Bewertungen **nur eintragen, wenn
-  der Nutzer sie nennt**; Verbesserungsideen nur als `notiz` festhalten — **umgebaut wird erst auf Ansage, alle in einem Durchgang**.
+- **Beispiele haben Tag und Userrating** (`#sim-quadrat`; `rating: null` oder 0 bis 5 Sterne) und sind **Klappkarten, standardmäßig
+  zu**. Bewertungen **nur eintragen, wenn der Nutzer sie nennt**; Verbesserungsideen nur als `notiz` festhalten — **umgebaut wird erst auf Ansage, alle in einem Durchgang**.
   Vor jedem Commit den Erinnerungszähler prüfen (Abschnitt 9).
 - **Nach jeder Änderung:** Seite laden, in der Konsole `await siteCheck()` — muss überall leere Listen liefern (Abschnitt 5).
 - **Git:** Der Nutzer ist alleiniger Nutzer des Repositorys und hat am 05.12.2026 freigegeben, Änderungen an der Website **direkt auf `main`
@@ -178,12 +178,14 @@ Der Nutzer sagt von Zeit zu Zeit, welche Beispiele für ihn funktionieren. Das w
 
 - **Tag:** jedes Beispiel auf den Operator-Seiten hat eine `id` der Form `<zeichen>-<stichwort>` (eindeutig über alle Zeichen).
   Anker: `#/operator/<key>/x-<id>`. Auf der Seite steht der Tag als `#sim-quadrat` neben dem Titel.
-- **Userrating:** `rating: null` (noch kein Userrating) · `"gut"` · `"ok"` (geht so) · `"schlecht"` (hilft nicht).
-  Übersicht aller Beispiele mit Stand: `#/operatoren`, Block „Beispiele und Bewertungen“.
+- **Userrating:** `rating: null` (noch kein Userrating) oder eine ganze Zahl **0 bis 5** (Sterne; 0 ist eine echte Bewertung).
+  Übersicht aller Beispiele mit Stand: `#/operatoren`, Block „Beispiele und Bewertungen“. `siteCheck()` meldet ungültige Werte.
+- **Klappkarten:** alle Beispiele (`konkret` und `bsp`) sind `<details>`, standardmäßig zu; sichtbar bleiben Titel, Tag und Sterne.
+  Pro Block ein Knopf „Alle aufklappen“ (ab zwei Beispielen); ein Link mit Anker öffnet das Beispiel von selbst.
 - **Bewertungen kommen nur vom Nutzer** — er nennt den Tag oder beschreibt das Beispiel. Nie selbst eine Bewertung eintragen.
 - **`notiz`:** was der Nutzer dazu gesagt hat (mit Datum) oder, mit „Idee:“ davor, ein eigener Vorschlag, wie man das Beispiel
   greifbarer machen könnte. Nur festhalten. Überarbeitet wird erst, wenn der Nutzer es ansagt — dann alle in einem Durchgang:
-  `schlecht` und `ok` zuerst, danach die unbewerteten nach dem Muster der `gut`-Beispiele.
+  niedrige Sterne zuerst (0 bis 3), danach die unbewerteten nach dem Muster der Beispiele mit 4 oder 5 Sternen.
 - **Was bisher funktioniert** (Muster für neue Beispiele): kleine endliche Menge, Regel hinschreiben, **alles ausschreiben**
   (`sim-quadrat`: `a² = b²` auf `{−2,…,2}`, Tabelle aller Paare, Menge `R` der wahren Paare). So ein Beispiel gehört in `konkret`,
   also direkt unter die Kurzkarte, mit viel Platz — erst danach ℝ, ℤ und Vektorräume.
@@ -198,7 +200,8 @@ Der Nutzer sagt von Zeit zu Zeit, welche Beispiele für ihn funktionieren. Das w
 
 - Stoff bis Vorlesungswoche 8: Grundlagen · Gruppen und Körper · Vektorräume · lineare Abbildungen bis Dualraum.
 - Übungsblätter 0–7, Vortragsübungen 1–7, Testat 1 eingepflegt.
-- Besondere Operatoren: ∼, [a], ⊕ mit 15 Beispielen; 1 bewertet (`sim-quadrat`: gut), 14 noch ohne Userrating.
+- Besondere Operatoren: ∼, [a], ⊕ mit 15 Beispielen; 1 bewertet (`sim-quadrat`: 4 Sterne — der Nutzer hatte „gut“ gesagt,
+  eine Zahl hat er noch nicht genannt), 14 noch ohne Userrating.
 - **Lösungen sind selbst hergeleitet.** Die Musterlösungen der Übungsblätter sind handschriftliche Scans (nicht maschinenlesbar) und
   wurden nicht Zeile für Zeile abgeglichen; Testat 1 und Vortragsübung 1.3 folgen der getippten Musterlösung.
   Bei Gelegenheit die Hausaufgaben-Lösungen gegen die Scans gegenlesen.
@@ -207,6 +210,8 @@ Der Nutzer sagt von Zeit zu Zeit, welche Beispiele für ihn funktionieren. Das w
 
 ## 11. Änderungsprotokoll
 
+- **2026-12-05 (4)** — Userrating jetzt in Sternen (0 bis 5 statt gut / geht so / hilft nicht); alle Operator-Beispiele sind Klappkarten
+  und standardmäßig zu, mit „Alle aufklappen“ pro Block. Inbox-Idee als offene Design-Notiz. `siteCheck()`: 61 Seiten, keine Fehler.
 - **2026-12-05 (3)** — Operator-Seiten: Block „Ganz konkret“ direkt unter der Kurzkarte (`konkret`; ∼: `sim-quadrat`, `sim-summe`;
   [a]: `klasse-quadrat`; Tabellen `opsimq`, `opsims`, Skizze `opklq`). Alle 15 Beispiele haben Tag und Userrating, Übersicht auf
   `#/operatoren`; `sim-quadrat` vom Nutzer als gut genannt. Erinnerungsregel alle 5 Commits (Abschnitt 9).

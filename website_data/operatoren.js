@@ -13,7 +13,7 @@
              „Ganz konkret“: kleine Menge, alles ausgeschrieben — steht direkt unter der Kurzkarte, mit viel Platz
      bsp:[{ id, rating, notiz?, t:Titel, f:Formelzeile (TeX, ohne Klammern), x:Erklärung }]
      Jedes Beispiel hat einen Tag (id, eindeutig, <Zeichen>-<Stichwort>) und ein Userrating:
-       rating: null (noch kein Userrating) | "gut" | "ok" | "schlecht";  notiz: was der Nutzer dazu gesagt hat / Idee zur Verbesserung.
+       rating: null (noch kein Userrating) | 0 bis 5 (Sterne);  notiz: was der Nutzer dazu gesagt hat / Idee zur Verbesserung.
        Bewertungen nur eintragen, wenn der Nutzer sie nennt. Überarbeitet wird gesammelt auf Ansage (siehe WORKFLOW.md).
      achtung?    typische Verwechslung
      stoff[], rez[], aufg[]   Verweise (Themen-IDs, Rezept-Schlüssel, Aufgaben-IDs)
@@ -36,7 +36,7 @@ window.OPERATOREN = [
   fig:"opsim", figc:r`\(M=\R\), Regel: Differenz ganzzahlig. Gleiche Farbe = äquivalent: \(0{,}3\sim1{,}3\sim2{,}3\), aber \(0{,}3\not\sim0{,}8\).`,
   konkretLead:r`Eine Relation festlegen heißt: für <b>jedes Paar</b> \((a,b)\) entscheiden, ob \(a\sim b\) gelten soll. Die Regel hinter \(:\Leftrightarrow\) trifft diese Entscheidung — und alle Paare, für die sie wahr ist, bilden zusammen eine Menge \(R\) von Paaren. Mehr ist \(\sim\) nicht.`,
   konkret:[
-    { id:"sim-quadrat", rating:"gut", notiz:"Vom Nutzer genannt (05.12.2026): kleine endliche Menge, Regel, alle wahren Paare als Menge R ausgeschrieben.",
+    { id:"sim-quadrat", rating:4, notiz:"Vom Nutzer als gut genannt (05.12.2026) — als 4 Sterne eingetragen, bis er eine Zahl nennt. Kleine endliche Menge, Regel, alle wahren Paare als Menge R ausgeschrieben.",
       t:r`Gleiches Quadrat`,
       schritte:[
         { l:"Menge", x:r`\[M=\{-2,\,-1,\,0,\,1,\,2\}\]` },
