@@ -313,6 +313,27 @@ table.wt{border-collapse:collapse; margin:4px auto}
 .muster{border-left:3px solid var(--s7); background:color-mix(in srgb, var(--s7) 7%, var(--panel)); padding:10px 16px; margin:14px 0 0; overflow-x:auto; overflow-y:hidden}
 .fallen{border-left:3px solid var(--s2); background:color-mix(in srgb, var(--s2) 7%, var(--panel)); padding:10px 16px; margin:14px 0 0}
 .fallen ul{margin:2px 0 0; padding-left:20px}
+/* Besondere Operatoren */
+.htile .hi.op{font-size:21px; width:auto; min-width:44px; padding:0 8px; font-family:var(--serif)}
+.htile .opl{font-weight:500; opacity:.92; font-size:.9em}
+.opk{font-size:1.06em}
+.kk.opc .kkg{grid-template-columns:minmax(0,1fr) minmax(240px,350px)}
+.kk.opc svg.fig{max-width:350px}
+@media (max-width:820px){ .kk.opc .kkg{grid-template-columns:minmax(0,1fr)} }
+.opz,.opd,.opb{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c,var(--line))}
+.opz{padding:4px 18px 12px; box-shadow:var(--shadow)}
+.opzf{overflow-x:auto; overflow-y:hidden; font-size:1.1em}
+.opr{display:grid; grid-template-columns:190px minmax(0,1fr); gap:0 18px; padding:8px 0; border-top:1px dashed var(--line); align-items:baseline}
+.opr>div{min-width:0; overflow-x:auto; overflow-y:hidden; padding-bottom:1px}
+.opzs{border-top:1px solid var(--line); padding-top:10px}
+.opd{padding:9px 18px 10px; margin:0 0 12px; overflow-x:auto; overflow-y:hidden; box-shadow:var(--shadow)}
+.opd .lbl{--fc:var(--c)}
+.opb{border-left-color:var(--line); padding:9px 18px 11px; margin:0 0 10px}
+.opb h3{margin:0; font-size:1.02em}
+.opf{overflow-x:auto; overflow-y:hidden}
+.opz .katex-display,.opd .katex-display,.opb .katex-display{margin:.45em 0}
+.opf .katex-display,.opf .katex-display>.katex{text-align:left}
+@media (max-width:640px){ .opr{grid-template-columns:minmax(0,1fr)} }
 
 /* ---------- Merkzettel (Klausur) ---------- */
 .mz{background:var(--panel); border:1px solid var(--line); margin:0 0 12px}
@@ -343,6 +364,7 @@ table.wt{border-collapse:collapse; margin:4px auto}
 <script src="website_data/figs.js"></script>
 <script src="website_data/stoff.js"></script>
 <script src="website_data/rezepte.js"></script>
+<script src="website_data/operatoren.js"></script>
 <script src="website_data/uebung.js"></script>
 <script src="website_data/vu.js"></script>
 <script src="website_data/testat.js"></script>
@@ -366,11 +388,11 @@ table.wt{border-collapse:collapse; margin:4px auto}
    DATEN in dieser Datei: Bereiche, Vorlesungswochen, Design-Notizen. Alles andere liegt in website_data/.
    ===================================================================================================== */
 const BEREICHE = [
+  { key:"vl", icon:"📐", title:"Vorlesung", tag:"Tafelbilder nach Wochen, mit Themen", badge:"" },
   { key:"vt", icon:"🗣️", title:"Vortragsübung", tag:"Aufgaben mit Idee und Lösungsweg, zum Mitdenken", badge:"" },
   { key:"ue", icon:"✍️", title:"Übung", tag:"Übungsblätter: Hausaufgaben ausgearbeitet, Punkte im Blick", badge:"zulassungsrelevant", main:true },
   { key:"te", icon:"✅", title:"Testate", tag:"Probelauf unter Zeitdruck — zählt nicht", badge:"nur Selbsttest" },
-  { key:"kl", icon:"🎓", title:"Klausur", tag:"Merkzettel: alle Definitionen und Sätze auf einen Blick", badge:"" },
-  { key:"vl", icon:"📐", title:"Vorlesung", tag:"Tafelbilder nach Wochen, mit Themen", badge:"" }
+  { key:"kl", icon:"🎓", title:"Klausur", tag:"Merkzettel: alle Definitionen und Sätze auf einen Blick", badge:"" }
 ];
 /* Vorlesungswochen: Themen in eigenen Worten + zugehörige Stoff-Themen. Neue Woche = neue Zeile. */
 const VL = [
@@ -392,7 +414,11 @@ const DESIGN_NOTES = [
   { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Übungsblätter im Mittelpunkt, Testate am Rand",
     x:"Nur die Übungsblätter zählen für die Prüfungszulassung: Hausaufgaben sind vollständig ausgearbeitet, der Bereich Übung zeigt Abgaben und eine Punkteübersicht. Testate sind als reiner Selbsttest gekennzeichnet und knapp gehalten." },
   { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Aufbau wie bei Analysis 1",
-    x:"Startseite: Bereiche (Vortragsübung · Übung · Testate · Klausur · Vorlesung), darunter Schnellzugriff, Mindmap und Stoff nach Themen. Doku in website_data/WORKFLOW.md, Design-Notizen hier auf der Seite." },
+    x:"Startseite: Bereiche, darunter Schnellzugriff, Mindmap und Stoff nach Themen. Doku in website_data/WORKFLOW.md, Design-Notizen hier auf der Seite." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Bereiche in fester Reihenfolge",
+    x:"Oben auf der Startseite: Vorlesung · Vortragsübung · Übung · Testate · Klausur." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Besondere Operatoren im Schnellzugriff",
+    x:"Erstes Feld oben links im Schnellzugriff. Dahinter eine Kachel pro Zeichen, nach Gebiet sortiert (zum Start: ∼, [a], ⊕). Jede Seite: erst salopp in zwei Sätzen mit Skizze — ohne Alltagsvergleiche —, dann eine typische Zeile Stück für Stück gelesen, darunter Definition und Beispiele in genauer Notation. Neue Zeichen kommen auf Zuruf dazu." },
   { d:"2026-12-05", s:"behalten", t:"Leitbild: ruhig und penibel aufgeräumt",
     x:"Gleiche Bauart für gleiche Dinge, klare Raster, nichts Verspieltes. Übernommen von der Analysis-1-Seite." },
   { d:"2026-12-05", s:"behalten", t:"Alles eckig, dezente Farben, Serifenschrift",
@@ -588,17 +614,18 @@ function initMindmap(){
 /* ---------- Startseite ---------- */
 function renderHome(){
   let h = `<section class="hero"><h1>Übersicht Lineare Algebra 1 <span class="sem">[W26/27]</span></h1>
-    <p>Oben nach <b>Bereich</b> einsteigen, darunter <b>Schnellzugriff</b> (Rezepte), <b>Mindmap</b> und <b>Stoff nach Themen</b>.
+    <p>Oben nach <b>Bereich</b> einsteigen, darunter <b>Schnellzugriff</b> (Operatoren, Rezepte), <b>Mindmap</b> und <b>Stoff nach Themen</b>.
     Jede Erklärung gibt es als <b>Kurzform</b> (Idee · Definition · Skizze · Wozu) und auf Klick als <b>Langform</b>.</p></section>`;
 
   h += `<h2 class="sechead">🎯 Nach Bereich</h2><div class="areas">` + BEREICHE.map(b =>
     `<a class="area${b.main ? " main" : ""}" style="--c:var(--c-${b.key})" href="#/bereich/${b.key}">${b.badge ? `<span class="badge">${b.badge}</span>` : ""}<span class="ai">${b.icon}</span>
       <span class="at">${b.title}</span><span class="as">${b.tag}</span></a>`).join("") + `</div>`;
 
-  h += `<h2 class="sechead">⚡ Schnellzugriff — Rezepte</h2>
-    <p class="sub">Einstieg nach Fertigkeit: das Vorgehen in wenigen Schritten, ein Muster zum Abschreiben und alle passenden Aufgaben (Zahl rechts).</p>
-    <div class="hleg">${RGRUPPEN.map(g => `<span><i style="--hc:${g[1]}"></i>${g[0]}</span>`).join("")}</div>
-    <div class="htiles">` + REZEPTE.map(r => { const k = tasksRez(r.key).length;
+  h += `<h2 class="sechead">⚡ Schnellzugriff</h2>
+    <p class="sub">Erstes Feld: besondere Zeichen, erst salopp und dann genau erklärt. Danach Rezepte nach Fertigkeit: das Vorgehen in wenigen Schritten, ein Muster zum Abschreiben und alle passenden Aufgaben (Zahl rechts).</p>
+    <div class="hleg"><span><i style="--hc:${OP_COL}"></i>Operatoren</span>${RGRUPPEN.map(g => `<span><i style="--hc:${g[1]}"></i>${g[0]}</span>`).join("")}</div>
+    <div class="htiles"><a class="htile" style="--hc:${OP_COL}" href="#/operatoren"><span class="hi op">∼⊕</span>
+        <span class="hb"><span class="ht">Besondere Operatoren</span><small>${OPERATOREN.map(o => o.sym).join(" · ")} — erst salopp, dann genau</small></span><span class="hs">${OPERATOREN.length} Zeichen</span></a>` + REZEPTE.map(r => { const k = tasksRez(r.key).length;
       return `<a class="htile" style="--hc:${RGRUPPEN[r.g][1]}" href="#/rezept/${r.key}"><span class="hi">${r.icon}</span>
         <span class="hb"><span class="ht">${r.title}</span><small>${r.tag}</small></span>${k ? `<span class="hs">${k} Aufg.</span>` : ""}</a>`;
     }).join("") + `</div>`;
@@ -826,6 +853,50 @@ function renderRezept(key){
   app.innerHTML = h;
 }
 
+/* ---------- Besondere Operatoren (website_data/operatoren.js) ---------- */
+const OP_COL = "#475569";
+const OPS = {};
+OPERATOREN.forEach(o => { OPS[o.key] = o; o.href = `#/operator/${o.key}`; });
+function renderOperatoren(){
+  let h = crumbs([["#/", "Übersicht"], [null, "Besondere Operatoren"]]) +
+    `<div class="titlebar" style="--c:${OP_COL}"><div class="ic">∼⊕</div><h1>Besondere Operatoren</h1><span class="pill">wird auf Zuruf erweitert</span></div>
+     <p class="lead">Zeichen, die in Vorlesung und Übung plötzlich dastehen. Jede Seite hat dieselbe Bauart: erst salopp in zwei Sätzen mit Skizze, dann eine typische Zeile Stück für Stück gelesen, darunter Definition und Beispiele in genauer Notation.</p>`;
+  OPGRUPPEN.forEach((g, gi) => {
+    const list = OPERATOREN.filter(o => o.g === gi);
+    if(list.length) h += `<div class="blockh">${g[0]}</div><div class="htiles">` + list.map(o =>
+      `<a class="htile" style="--hc:${g[1]}" href="${o.href}"><span class="hi op">${o.sym}</span><span class="hb"><span class="ht">${o.name} <span class="opl">„${o.lies}“</span></span><small>${o.tag}</small></span></a>`).join("") + `</div>`;
+  });
+  app.innerHTML = h;
+}
+function renderOperator(key){
+  const o = OPS[key];
+  if(!o){ renderOperatoren(); return; }
+  const col = OPGRUPPEN[o.g][1], i = OPERATOREN.indexOf(o), prev = OPERATOREN[i - 1], next = OPERATOREN[i + 1];
+  const vis = o.fig ? `<figure class="kkf">${FIG[o.fig] ? FIG[o.fig]() : `<div class="mini">Skizze „${esc(o.fig)}“ fehlt</div>`}${o.figc ? `<figcaption>${o.figc}</figcaption>` : ""}</figure>` : "";
+  const ts = (o.aufg || []).map(id => TASKS.find(a => a.id === id)).filter(Boolean);
+  const links = [stoffLinks(o.stoff)].concat((o.rez || []).filter(k => REZ[k]).map(k => `<a href="#/rezept/${k}">Rezept: ${REZ[k].title}</a>`)).filter(Boolean).join(" · ");
+  let h = crumbs([["#/", "Übersicht"], ["#/operatoren", "Besondere Operatoren"], [null, `${o.sym} ${o.name}`]]) +
+    `<div class="titlebar" style="--c:${col}"><div class="ic">${o.sym}</div><h1>${o.name}</h1><span class="pill">lies: „${o.lies}“</span></div>
+     <article class="kk opc" style="--c:${col}; margin-top:14px"><div class="kkg${vis ? "" : " nofig"}">
+       <div class="kr i"><span class="lbl">Salopp</span><div class="opk">${o.kurz}</div></div>
+       <div class="kr d"><span class="lbl">Schreibweise</span><div>${o.schreib}</div></div>
+       <div class="kr w"><span class="lbl">Wozu</span><div>${o.wozu}</div></div>
+       ${vis}
+     </div></article>`;
+  if(o.zeile) h += `<div class="blockh">So liest man die Zeile <small>Stück für Stück</small></div>
+     <div class="opz" style="--c:${col}"><div class="opzf">\\[${o.zeile}\\]</div>` +
+     (o.teile || []).map(t => `<div class="opr"><div>\\(${t[0]}\\)</div><div>${t[1]}</div></div>`).join("") +
+     (o.fazit ? `<div class="opzs">${o.fazit}</div>` : "") + `</div>`;
+  h += `<div class="blockh">Genau <small>Definition und Beispiele in sauberer Notation</small></div>
+     <div class="opd" style="--c:${col}"><span class="lbl">Definition</span>${o.genau}</div>` +
+     (o.bsp || []).map(b => `<div class="opb"><h3>${b.t}</h3><div class="opf">\\[${b.f}\\]</div><div>${b.x}</div></div>`).join("") +
+     (o.achtung ? `<div class="fallen"><span class="lbl" style="--fc:var(--s2)">Achtung</span>${o.achtung}</div>` : "");
+  if(links) h += `<div class="tlinks"><span class="lbl">Dazu</span><span>${links}</span></div>`;
+  if(ts.length) h += `<div class="blockh">Aufgaben, in denen das Zeichen vorkommt</div><div class="linkgrid">` + ts.map(taskLink).join("") + `</div>`;
+  h += `<div class="pn">${prev ? `<a href="${prev.href}">← ${prev.sym} ${prev.name}</a>` : `<a href="#/operatoren">← alle Operatoren</a>`}${next ? `<a href="${next.href}">${next.sym} ${next.name} →</a>` : `<a href="#/operatoren">alle Operatoren →</a>`}</div>`;
+  app.innerHTML = h;
+}
+
 /* ---------- Design-Notizen ---------- */
 function renderNotizen(){
   const grp = [["offen", "Offen — noch umzusetzen", "var(--s2)"], ["behalten", "Behalten — Leitlinien, nicht ändern", "var(--te)"], ["erledigt", "Erledigt", "var(--muted)"]];
@@ -888,6 +959,8 @@ function show(hash){
   else if(p[0] === "vu") renderVu(p[1]);
   else if(p[0] === "testat") renderTestat(p[1]);
   else if(p[0] === "rezept") renderRezept(p[1]);
+  else if(p[0] === "operatoren") renderOperatoren();
+  else if(p[0] === "operator") renderOperator(p[1]);
   else if(p[0] === "notizen") renderNotizen();
   else renderHome();
   typeset(app);
@@ -909,6 +982,8 @@ SEARCH_IX.push({ label:"Design-Notizen", tag:"Layout-Wünsche und Leitlinien", h
 THEMEN.forEach(s => SEARCH_IX.push({ label:`${s.id} ${s.t}`, tag:`Stoff · Teil ${s.teil.id} ${s.teil.t}`, href:`#/stoff/${s.id}` }));
 KARTEN.forEach(k => SEARCH_IX.push({ label:k.n, tag:`${TYP[k.y].l} · ${k.thema.id} ${k.thema.t}`, href:k.href, extra:k.such || "" }));
 REZEPTE.forEach(r => SEARCH_IX.push({ label:r.title, tag:"Rezept · " + r.tag, href:`#/rezept/${r.key}` }));
+SEARCH_IX.push({ label:"Besondere Operatoren", tag:"Zeichen salopp erklärt: " + OPERATOREN.map(o => o.sym).join(" "), href:"#/operatoren" });
+OPERATOREN.forEach(o => SEARCH_IX.push({ label:`${o.sym} ${o.name}`, tag:"Operator · " + o.tag, href:o.href, extra:o.such || "" }));
 UEB.forEach(u => SEARCH_IX.push({ label:`Übungsblatt ${u.n}`, tag:"Übung · " + u.themen.join(" · "), href:`#/ue/${u.n}` }));
 VUE.forEach(v => SEARCH_IX.push({ label:`Vortragsübung ${v.n}`, tag:"Vortragsübung · " + v.themen.join(" · "), href:`#/vu/${v.n}` }));
 TESTATE.forEach(t => SEARCH_IX.push({ label:`Testat ${t.n}`, tag:"Testat (nur Selbsttest) · " + t.themen.join(" · "), href:`#/testat/${t.n}` }));
@@ -967,15 +1042,17 @@ function hashOk(href){
   if(p[0] === "bereich") return BEREICHE.some(b => b.key === p[1]);
   if(p[0] === "stoff") return !!STOFF[p[1]] && anchorOk(STOFF[p[1]].karten.map(k => "k-" + k.id));
   if(p[0] === "rezept") return !!REZ[p[1]];
+  if(p[0] === "operatoren") return true;
+  if(p[0] === "operator") return !!OPS[p[1]];
   if(p[0] === "ue"){ const u = UEB.find(x => String(x.n) === p[1]); return !!u && anchorOk((u.haus || []).concat(u.bonus ? [u.bonus] : []).map(x => "a-" + x.id).concat((u.praesenz || []).concat(u.zusatz || []).map(m => m.id))); }
   if(p[0] === "vu"){ const v = VUE.find(x => String(x.n) === p[1]); return !!v && anchorOk(v.aufgaben.map(x => "a-" + x.id)); }
   if(p[0] === "testat"){ const t = TESTATE.find(x => String(x.n) === p[1]); return !!t && anchorOk(t.aufgaben.map(x => "a-" + x.id)); }
   return false;
 }
 window.siteCheck = async function(){
-  const routes = ["", "notizen"].concat(BEREICHE.map(b => "bereich/" + b.key), THEMEN.map(s => "stoff/" + s.id), REZEPTE.map(r => "rezept/" + r.key),
+  const routes = ["", "notizen"].concat(BEREICHE.map(b => "bereich/" + b.key), THEMEN.map(s => "stoff/" + s.id), REZEPTE.map(r => "rezept/" + r.key), ["operatoren"], OPERATOREN.map(o => "operator/" + o.key),
     UEB.map(u => "ue/" + u.n), VUE.map(v => "vu/" + v.n), TESTATE.map(t => "testat/" + t.n));
-  const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
+  const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.concat(OPERATOREN).filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
   const files = new Set();
   for(const r of routes){
     show(r);

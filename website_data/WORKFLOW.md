@@ -18,7 +18,12 @@ Schwesterseite: `..\00_Analysis_1\` (gleiche Bauart, gleiche Design-Regeln). Die
   Sätze oder Techniken — nicht für Rechenschritte.
 - **Design-Wünsche** stehen nur in `DESIGN_NOTES` (index.html, Seite `#/notizen`). Neue Wünsche dort als `s:"offen"` eintragen,
   **erst auf Ansage umsetzen**, danach `s:"erledigt"` + Datum `e`. `s:"behalten"` = Leitlinie, nicht ändern.
+- **Besondere Operatoren** (`operatoren.js`, erstes Feld im Schnellzugriff): Zeichen, die der Nutzer auf Zuruf nennt. Ton dort bewusst
+  salopp und intuitiv („salopp gesagt macht das …“), so kurz und genau wie möglich, **keine Alltagsvergleiche**; darunter eine typische
+  Zeile Stück für Stück gelesen, dann Definition und Beispiele in genauer Notation.
 - **Nach jeder Änderung:** Seite laden, in der Konsole `await siteCheck()` — muss überall leere Listen liefern (Abschnitt 5).
+- **Git:** Der Nutzer ist alleiniger Nutzer des Repositorys und hat am 05.12.2026 freigegeben, Änderungen an der Website **direkt auf `main`
+  zu committen und zu pushen** — ohne Rückfrage, ohne Extra-Branch.
 
 ## 1. Dateien
 
@@ -28,6 +33,7 @@ Schwesterseite: `..\00_Analysis_1\` (gleiche Bauart, gleiche Design-Regeln). Die
 | `website_data/stoff.js` | `TEILE` (4 Teile) und `STOFF` (20 Themen, 47 Karten mit Kurz- und Langform) |
 | `website_data/figs.js` | `FIG`: alle Skizzen als kleine SVG-Funktionen bzw. HTML-Tabellen |
 | `website_data/rezepte.js` | `RGRUPPEN`, `REZEPTE`: 14 Vorgehensweisen („Schnellzugriff“) |
+| `website_data/operatoren.js` | `OPGRUPPEN`, `OPERATOREN`: besondere Zeichen (zum Start ∼, [a], ⊕), salopp und genau erklärt |
 | `website_data/uebung.js` | `UEB`: Übungsblätter 0–7 (Hausaufgaben ausgearbeitet, Präsenz/Zusatz als Kurzlösung) |
 | `website_data/vu.js` | `VUE`: Vortragsübungen 1–7, ausgearbeitet |
 | `website_data/testat.js` | `TESTATE`: Testat 1, ausgearbeitet |
@@ -43,8 +49,9 @@ Ordner mit Uni-Material (Struktur bleibt, Inhalt wächst): `Material/Uebungsblae
 
 | Route | Seite |
 |---|---|
-| `#/` | Start: Bereichs-Kacheln · Schnellzugriff (Rezepte) · Mindmap · Stoff nach Themen |
-| `#/bereich/vt` `ue` `te` `kl` `vl` | Vortragsübung · Übung (mit Punktestand) · Testate · Klausur (Merkzettel) · Vorlesung (Tafelbilder) |
+| `#/` | Start: Bereichs-Kacheln · Schnellzugriff (Feld „Besondere Operatoren“, dann Rezepte) · Mindmap · Stoff nach Themen |
+| `#/bereich/vl` `vt` `ue` `te` `kl` | Vorlesung (Tafelbilder) · Vortragsübung · Übung (mit Punktestand) · Testate · Klausur (Merkzettel) — in dieser Reihenfolge (`BEREICHE`) |
+| `#/operatoren`, `#/operator/<key>` | Übersicht der Zeichen (Kacheln nach Gebiet) und Einzelseite, z. B. `#/operator/sim` |
 | `#/stoff/<ID>[/k-<karte>]` | Themenseite, z. B. `#/stoff/C4/k-lu` |
 | `#/ue/<n>[/a-<id>]` | Übungsblatt, z. B. `#/ue/3/a-h3a4`; Präsenz/Zusatz: `#/ue/3/m-3-1` |
 | `#/vu/<n>[/a-<id>]`, `#/testat/<n>[/a-<id>]` | Vortragsübung, Testat |
@@ -68,6 +75,16 @@ STOFF["C4"] = { t:"Lineare Unabhängigkeit", kern:"ein, zwei Sätze: worum geht 
 
 // rezepte.js
 { key, g:<Index in RGRUPPEN>, icon:"≤ 4 Zeichen", title, tag, themen:[IDs], wann, schritte:[…], muster, fallen:[…] }
+
+// operatoren.js   (Reihenfolge in der Datei = Reihenfolge der Kacheln innerhalb einer Gruppe)
+OPGRUPPEN = [["Relationen und Klassen", "#0d9488"], …]
+{ key:"sim", g:<Index in OPGRUPPEN>, sym:"∼", name, lies:"so spricht man es", tag:"Halbsatz für die Kachel", such,
+  kurz, schreib, wozu,            // Kurzkarte: salopp · Schreibweise · Wozu
+  fig:"opsim", figc,              // Skizze aus figs.js
+  zeile:"TeX ohne Klammern", teile:[["TeX-Stück", "Bedeutung"], …], fazit,   // „So liest man die Zeile“
+  genau,                          // Definition in genauer Notation
+  bsp:[{ t:"Titel", f:"Formelzeile (TeX ohne Klammern)", x:"Erklärung" }], achtung?,
+  stoff:[IDs], rez:[keys], aufg:[Aufgaben-IDs] }
 
 // uebung.js
 { n, themen:[…], abgabe:"26.10.2026" | "" (freiwillig), lead?, stoff:[IDs],
@@ -97,6 +114,7 @@ Vorlesungswochen stehen in `VL` (index.html): `{ n, th:[Themen in eigenen Worten
 | Neues Testat | Block in `testat.js` anhängen (knapp halten) |
 | Neue Vorlesungswoche | Zeile in `VL` (index.html); neuer Stoff → Karte(n) in `stoff.js`, evtl. Skizze in `figs.js` |
 | Neues Rezept | Eintrag in `rezepte.js`, `rez:[key]` an die passenden Aufgaben |
+| Neues Zeichen / neuer Operator (auf Zuruf) | Block in `operatoren.js` anhängen (ggf. neue Gruppe in `OPGRUPPEN`), Skizze `op…` in `figs.js`; Kachel, Suche und Selbstprüfung folgen von selbst |
 | Klausurmaterial | Ordner mit „Klausur“ im Namen unter `Material/` anlegen, Scan laufen lassen → erscheint auf `#/bereich/kl` |
 
 Zuordnung im Scan: Nummer im Dateinamen → Blatt/Termin/Woche. In `Abgaben/HA_NN` gilt jede PDF, die nicht mit „Gruppen“ beginnt,
@@ -160,5 +178,8 @@ Einstellungen im Browser: `localStorage "la1-theme"` (hell/dunkel).
 
 ## 10. Änderungsprotokoll
 
+- **2026-12-05 (2)** — Bereiche umgeordnet (Vorlesung · Vortragsübung · Übung · Testate · Klausur). Neu: „Besondere Operatoren“ als erstes
+  Feld im Schnellzugriff mit Übersicht `#/operatoren` und Einzelseiten für ∼, [a], ⊕ (`operatoren.js`, Skizzen `opsim`, `opklasse`).
+  `siteCheck()`: 61 Seiten, keine Fehler; 375 px ohne waagerechtes Scrollen.
 - **2026-12-05** — Seite angelegt: Engine, 20 Themen / 47 Karten, 30 Skizzen und 5 Tabellen, 14 Rezepte, Blätter 0–7, VÜ 1–7, Testat 1,
   Material-Scan, Design-Notizen, diese Doku. `siteCheck()`: 57 Seiten, keine Fehler; hell/dunkel und 375 px geprüft.

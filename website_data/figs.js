@@ -218,6 +218,25 @@ window.FIG = (function(){
     A(50, 29, 180, 29, "ca") + A(196, 42, 196, 100, "cb") + A(48, 40, 182, 108, "cd da") +
     T(115, 20, "f", "ti ca") + T(210, 74, "φ", "ti cb") + T(92, 92, "f*(φ) = φ ∘ f", "ti cd ts"));
 
+  /* ---------- Besondere Operatoren ---------- */
+  F.opsim = () => {                                    /* a ~ b :<=> a - b ganz: gleiche Farbe = äquivalent */
+    const x = t => 30 + 76 * t, y = 66;
+    let s = L(14, y, 292, y, "cm");
+    for(let k = 0; k <= 3; k++) s += L(x(k), y - 4, x(k), y + 4, "cm") + T(x(k), y + 20, String(k), "ts cm");
+    [0.3, 1.3, 2.3].forEach((t, i) => { s += D(x(t), y, "ca", 4) + T(x(t), y - 10, i + ",3", "ts tb ca"); });
+    [0.8, 1.8, 2.8].forEach((t, i) => { s += D(x(t), y, "cb", 4) + T(x(t), y - 10, i + ",8", "ts tb cb"); });
+    s += AQ(x(0.3), y - 24, x(0.8), 14, x(1.3) - 4, y - 24, "ca") + AQ(x(1.3) + 4, y - 24, x(1.8), 14, x(2.3), y - 24, "ca") +
+      T(x(0.8), 18, "+1", "ts ca") + T(x(1.8), 18, "+1", "ts ca");
+    return S(306, 96, s);
+  };
+  F.opklasse = () => {                                 /* ganze Zahlen modulo 3: drei Klassen */
+    const cls = ["ca", "cb", "cc"], x = k => 24 + 23 * (k + 2), y = 34;
+    let s = L(10, y, 292, y, "cm");
+    for(let k = -2; k <= 9; k++){ const c = cls[((k % 3) + 3) % 3]; s += D(x(k), y, c, 4) + T(x(k), y - 11, String(k).replace("-", "−"), "ts tb " + c); }
+    s += T(24, 66, "[0] = { …, −3, 0, 3, 6, 9, … }", "tl ts ca") + T(24, 84, "[1] = { …, −2, 1, 4, 7, … }", "tl ts cb") + T(24, 102, "[2] = { …, −1, 2, 5, 8, … }", "tl ts cc");
+    return S(306, 112, s);
+  };
+
   /* ---------- Mini-Tabellen (HTML) ---------- */
   F.wtafel = () => tab(["A", "B", "A ⇒ B"], [["w", "w", "w"], ["w", "f", "<b>f</b>"], ["f", "w", "w"], ["f", "f", "w"]], "plain");
   F.z3 = () => tab(["+", "0", "1", "2"], [["0", "0", "1", "2"], ["1", "1", "2", "0"], ["2", "2", "0", "1"]]);
