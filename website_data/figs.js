@@ -237,6 +237,22 @@ window.FIG = (function(){
     return S(306, 112, s);
   };
 
+  const relgrid = (M, test) => {                       /* Relation als Tabelle aller Paare (a, b): ✓ = a ∼ b */
+    const lab = v => String(v).replace("-", "−");
+    return `<table class="wt rel"><tr><th class="rc">a ∖ b</th>${M.map(b => `<th>${lab(b)}</th>`).join("")}</tr>` +
+      M.map(a => `<tr><th>${lab(a)}</th>${M.map(b => test(a, b) ? `<td class="y">✓</td>` : `<td class="n">·</td>`).join("")}</tr>`).join("") + `</table>`;
+  };
+  const M5 = [-2, -1, 0, 1, 2];
+  F.opsimq = () => relgrid(M5, (a, b) => a * a === b * b);
+  F.opsims = () => relgrid(M5, (a, b) => a + b === 0);
+  F.opklq = () => {                                    /* M = {−2, …, 2} mit a² = b²: drei Klassen */
+    const x = k => 40 + 56 * (k + 2), y = 80, col = k => ["cc", "cb", "ca"][Math.abs(k)];
+    let s = L(18, y, 288, y, "cm");
+    M5.forEach(k => { s += D(x(k), y, col(k), 5) + T(x(k), y + 22, String(k).replace("-", "−"), "tb " + col(k)); });
+    s += `<path class="l ca" d="M${x(-2)},${y - 9} Q${x(0)},-6 ${x(2)},${y - 9}"/><path class="l cb" d="M${x(-1)},${y - 9} Q${x(0)},36 ${x(1)},${y - 9}"/>`;
+    return S(306, 110, s + T(x(0), 25, "{−2, 2}", "ts tb ca") + T(x(0), 47, "{−1, 1}", "ts tb cb") + T(x(0), 67, "{0}", "ts tb cc"));
+  };
+
   /* ---------- Mini-Tabellen (HTML) ---------- */
   F.wtafel = () => tab(["A", "B", "A ⇒ B"], [["w", "w", "w"], ["w", "f", "<b>f</b>"], ["f", "w", "w"], ["f", "f", "w"]], "plain");
   F.z3 = () => tab(["+", "0", "1", "2"], [["0", "0", "1", "2"], ["1", "1", "2", "0"], ["2", "2", "0", "1"]]);

@@ -20,7 +20,11 @@ Schwesterseite: `..\00_Analysis_1\` (gleiche Bauart, gleiche Design-Regeln). Die
   **erst auf Ansage umsetzen**, danach `s:"erledigt"` + Datum `e`. `s:"behalten"` = Leitlinie, nicht ändern.
 - **Besondere Operatoren** (`operatoren.js`, erstes Feld im Schnellzugriff): Zeichen, die der Nutzer auf Zuruf nennt. Ton dort bewusst
   salopp und intuitiv („salopp gesagt macht das …“), so kurz und genau wie möglich, **keine Alltagsvergleiche**; darunter eine typische
-  Zeile Stück für Stück gelesen, dann Definition und Beispiele in genauer Notation.
+  Zeile Stück für Stück gelesen, dann Definition und Beispiele in genauer Notation. Direkt unter der Kurzkarte steht „Ganz konkret“:
+  kleine endliche Menge, Regel, alles ausgeschrieben.
+- **Beispiele haben Tag und Userrating** (`#sim-quadrat`; `rating: null | "gut" | "ok" | "schlecht"`). Bewertungen **nur eintragen, wenn
+  der Nutzer sie nennt**; Verbesserungsideen nur als `notiz` festhalten — **umgebaut wird erst auf Ansage, alle in einem Durchgang**.
+  Vor jedem Commit den Erinnerungszähler prüfen (Abschnitt 9).
 - **Nach jeder Änderung:** Seite laden, in der Konsole `await siteCheck()` — muss überall leere Listen liefern (Abschnitt 5).
 - **Git:** Der Nutzer ist alleiniger Nutzer des Repositorys und hat am 05.12.2026 freigegeben, Änderungen an der Website **direkt auf `main`
   zu committen und zu pushen** — ohne Rückfrage, ohne Extra-Branch.
@@ -81,9 +85,11 @@ OPGRUPPEN = [["Relationen und Klassen", "#0d9488"], …]
 { key:"sim", g:<Index in OPGRUPPEN>, sym:"∼", name, lies:"so spricht man es", tag:"Halbsatz für die Kachel", such,
   kurz, schreib, wozu,            // Kurzkarte: salopp · Schreibweise · Wozu
   fig:"opsim", figc,              // Skizze aus figs.js
+  konkretLead?, konkret?:[{ id:"sim-quadrat", rating, notiz?, t:"Titel",     // „Ganz konkret“, direkt unter der Kurzkarte
+                            schritte:[{ l:"Menge", x:"Text mit Formeln", fig?:"opsimq" }] }],
   zeile:"TeX ohne Klammern", teile:[["TeX-Stück", "Bedeutung"], …], fazit,   // „So liest man die Zeile“
   genau,                          // Definition in genauer Notation
-  bsp:[{ t:"Titel", f:"Formelzeile (TeX ohne Klammern)", x:"Erklärung" }], achtung?,
+  bsp:[{ id:"sim-rest", rating, notiz?, t:"Titel", f:"Formelzeile (TeX ohne Klammern)", x:"Erklärung" }], achtung?,
   stoff:[IDs], rez:[keys], aufg:[Aufgaben-IDs] }
 
 // uebung.js
@@ -133,8 +139,8 @@ await siteCheck()
 // → { seiten, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:[], fehlendeDateien:[], dateien }
 ```
 
-Die Funktion rendert alle Routen und meldet Formelfehler, tote interne Links, doppelte IDs, fehlende `FIG`-Schlüssel und
-Dateien aus `material.js`, die es nicht (mehr) gibt. Nach Änderungen an Daten-Dateien mit **Strg+F5** neu laden (Browser-Cache).
+Die Funktion rendert alle Routen und meldet Formelfehler, tote interne Links, doppelte IDs (auch fehlende oder doppelte
+Beispiel-Tags), fehlende `FIG`-Schlüssel und Dateien aus `material.js`, die es nicht (mehr) gibt. Nach Änderungen an Daten-Dateien mit **Strg+F5** neu laden (Browser-Cache).
 Aussehen nur bei Layout-Änderungen ansehen: hell, dunkel, Handy-Breite (375 px, kein waagerechtes Scrollen).
 
 ## 6. Schreibregeln (Fallstricke)
@@ -166,18 +172,45 @@ Einstellungen im Browser: `localStorage "la1-theme"` (hell/dunkel).
 - Inhalte liegen vollständig in `website_data/*.js`, nicht in `index.html`.
 - Jede Erklärung hat genau zwei Stufen (Kurzform/Langform) statt langer Themenseiten.
 
-## 9. Stand und offene Punkte (05.12.2026)
+## 9. Beispiele: Tag, Userrating, Erinnerung
+
+Der Nutzer sagt von Zeit zu Zeit, welche Beispiele für ihn funktionieren. Das wird gesammelt und **nicht sofort umgebaut**.
+
+- **Tag:** jedes Beispiel auf den Operator-Seiten hat eine `id` der Form `<zeichen>-<stichwort>` (eindeutig über alle Zeichen).
+  Anker: `#/operator/<key>/x-<id>`. Auf der Seite steht der Tag als `#sim-quadrat` neben dem Titel.
+- **Userrating:** `rating: null` (noch kein Userrating) · `"gut"` · `"ok"` (geht so) · `"schlecht"` (hilft nicht).
+  Übersicht aller Beispiele mit Stand: `#/operatoren`, Block „Beispiele und Bewertungen“.
+- **Bewertungen kommen nur vom Nutzer** — er nennt den Tag oder beschreibt das Beispiel. Nie selbst eine Bewertung eintragen.
+- **`notiz`:** was der Nutzer dazu gesagt hat (mit Datum) oder, mit „Idee:“ davor, ein eigener Vorschlag, wie man das Beispiel
+  greifbarer machen könnte. Nur festhalten. Überarbeitet wird erst, wenn der Nutzer es ansagt — dann alle in einem Durchgang:
+  `schlecht` und `ok` zuerst, danach die unbewerteten nach dem Muster der `gut`-Beispiele.
+- **Was bisher funktioniert** (Muster für neue Beispiele): kleine endliche Menge, Regel hinschreiben, **alles ausschreiben**
+  (`sim-quadrat`: `a² = b²` auf `{−2,…,2}`, Tabelle aller Paare, Menge `R` der wahren Paare). So ein Beispiel gehört in `konkret`,
+  also direkt unter die Kurzkarte, mit viel Platz — erst danach ℝ, ℤ und Vektorräume.
+- **Erinnerung alle 5 Commits:** vor jedem Commit `git rev-list --count HEAD` ansehen. Ist dieser Wert + 1 (der neue Commit)
+  mindestens **Zählerstand + 5**, dann den Zählerstand hier auf den neuen Wert setzen (im selben Commit) und in der
+  Abschlussnachricht kurz erinnern: wie viele Beispiele noch kein Userrating haben, Verweis auf `#/operatoren`, Frage nach
+  gut / nicht gut und ob überarbeitet werden soll.
+  **Zählerstand der letzten Erinnerung: 4** (05.12.2026 — nächste Erinnerung beim 9. Commit).
+- Beispiele in Stoff-Karten und Rezepten haben noch keine Tags; bei Bedarf dasselbe Schema (`id`, `rating`, `notiz`) übernehmen.
+
+## 10. Stand und offene Punkte (05.12.2026)
 
 - Stoff bis Vorlesungswoche 8: Grundlagen · Gruppen und Körper · Vektorräume · lineare Abbildungen bis Dualraum.
 - Übungsblätter 0–7, Vortragsübungen 1–7, Testat 1 eingepflegt.
+- Besondere Operatoren: ∼, [a], ⊕ mit 15 Beispielen; 1 bewertet (`sim-quadrat`: gut), 14 noch ohne Userrating.
 - **Lösungen sind selbst hergeleitet.** Die Musterlösungen der Übungsblätter sind handschriftliche Scans (nicht maschinenlesbar) und
   wurden nicht Zeile für Zeile abgeglichen; Testat 1 und Vortragsübung 1.3 folgen der getippten Musterlösung.
   Bei Gelegenheit die Hausaufgaben-Lösungen gegen die Scans gegenlesen.
 - Zu den Vortragsübungen gibt es bisher keine Lösungsdateien im Ordner (Kachel „Musterlösung: noch keine“).
 - Korrekturen der Abgaben: sobald eine PDF mit „Korrektur“/„Feedback“ im Namen in `Abgaben/HA_NN` liegt, erscheint sie nach dem Scan.
 
-## 10. Änderungsprotokoll
+## 11. Änderungsprotokoll
 
+- **2026-12-05 (3)** — Operator-Seiten: Block „Ganz konkret“ direkt unter der Kurzkarte (`konkret`; ∼: `sim-quadrat`, `sim-summe`;
+  [a]: `klasse-quadrat`; Tabellen `opsimq`, `opsims`, Skizze `opklq`). Alle 15 Beispiele haben Tag und Userrating, Übersicht auf
+  `#/operatoren`; `sim-quadrat` vom Nutzer als gut genannt. Erinnerungsregel alle 5 Commits (Abschnitt 9).
+  `siteCheck()`: 61 Seiten, keine Fehler; 375 px ohne waagerechtes Scrollen der Seite.
 - **2026-12-05 (2)** — Bereiche umgeordnet (Vorlesung · Vortragsübung · Übung · Testate · Klausur). Neu: „Besondere Operatoren“ als erstes
   Feld im Schnellzugriff mit Übersicht `#/operatoren` und Einzelseiten für ∼, [a], ⊕ (`operatoren.js`, Skizzen `opsim`, `opklasse`).
   `siteCheck()`: 61 Seiten, keine Fehler; 375 px ohne waagerechtes Scrollen.

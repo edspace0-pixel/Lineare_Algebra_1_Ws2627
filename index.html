@@ -334,6 +334,41 @@ table.wt{border-collapse:collapse; margin:4px auto}
 .opz .katex-display,.opd .katex-display,.opb .katex-display{margin:.45em 0}
 .opf .katex-display,.opf .katex-display>.katex{text-align:left}
 @media (max-width:640px){ .opr{grid-template-columns:minmax(0,1fr)} }
+.oplead{margin:0 0 14px; max-width:92ch}
+.opx{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); box-shadow:var(--shadow); margin:0 0 18px; scroll-margin-top:84px}
+.opx>header{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:12px 20px 10px; border-bottom:1px solid var(--line)}
+.opx>header h3{margin:0; font-size:1.12em}
+.opxn{font-size:10.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:#fff; background:var(--c); padding:1px 7px; white-space:nowrap}
+[data-theme="dark"] .opxn{color:#0f141b}
+.opxr{display:grid; grid-template-columns:170px minmax(0,1fr); gap:0 20px; padding:18px 20px; align-items:start}
+.opxr + .opxr{border-top:1px dashed var(--line)}
+.opxr>.lbl{--fc:var(--c); padding-top:5px; display:flex; gap:9px; align-items:center}
+.opxr>.lbl i{font-style:normal; width:21px; height:21px; display:grid; place-items:center; border:1.5px solid var(--c); font-size:11px; letter-spacing:0; flex:none}
+.opxb{display:flex; gap:16px 40px; align-items:center; flex-wrap:wrap}
+.opxt{flex:1 1 340px; min-width:0; overflow-x:auto; overflow-y:hidden; line-height:1.75}
+.opxf{flex:none; max-width:100%; overflow-x:auto; overflow-y:hidden}
+.opxf svg.fig{width:330px; max-width:100%}
+.opx .katex-display{margin:.15em 0 .55em; font-size:1.08em}
+.opxt .katex-display,.opxt .katex-display>.katex{text-align:left}
+table.wt.rel{margin:0}
+.wt.rel th,.wt.rel td{padding:5px 13px; min-width:40px}
+.wt.rel th.rc{font-weight:500; font-size:.8em; color:var(--muted); white-space:nowrap}
+.wt.rel td.y{background:color-mix(in srgb, var(--s3) 20%, var(--panel)); color:var(--s3); font-weight:800}
+.wt.rel td.n{color:var(--muted)}
+.extag{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
+.exr{font-size:11.5px; font-weight:700; padding:1px 8px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
+.exr.r-gut{color:var(--s3); border-color:var(--s3)} .exr.r-ok{color:var(--s4); border-color:var(--s4)} .exr.r-schlecht{color:var(--s2); border-color:var(--s2)}
+.opbh{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.opb{scroll-margin-top:84px}
+.extab{border:1px solid var(--line); background:var(--panel)}
+.exrow{display:grid; grid-template-columns:160px 40px minmax(0,1.3fr) 160px minmax(0,2fr); gap:0 12px; padding:7px 14px; align-items:baseline; text-decoration:none; color:var(--ink); font-size:.95em}
+.exrow + .exrow{border-top:1px solid var(--line)}
+.exrow:hover{background:var(--bg)}
+.exrow .extag{margin-left:0}
+.exrow .exo{font-weight:800; text-align:center}
+.exrow .exr{justify-self:start}
+.exrow .exn{color:var(--muted); font-size:.92em}
+@media (max-width:820px){ .opxr{grid-template-columns:minmax(0,1fr); gap:6px 0; padding:14px 16px} .exrow{grid-template-columns:minmax(0,1fr); gap:2px 0} .exrow .exo{text-align:left} }
 
 /* ---------- Merkzettel (Klausur) ---------- */
 .mz{background:var(--panel); border:1px solid var(--line); margin:0 0 12px}
@@ -419,6 +454,10 @@ const DESIGN_NOTES = [
     x:"Oben auf der Startseite: Vorlesung · Vortragsübung · Übung · Testate · Klausur." },
   { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Besondere Operatoren im Schnellzugriff",
     x:"Erstes Feld oben links im Schnellzugriff. Dahinter eine Kachel pro Zeichen, nach Gebiet sortiert (zum Start: ∼, [a], ⊕). Jede Seite: erst salopp in zwei Sätzen mit Skizze — ohne Alltagsvergleiche —, dann eine typische Zeile Stück für Stück gelesen, darunter Definition und Beispiele in genauer Notation. Neue Zeichen kommen auf Zuruf dazu." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Ganz konkrete Beispiele direkt unter der Kurzkarte",
+    x:"Bei den Operatoren steht unter Salopp · Schreibweise · Wozu zuerst ein ganz offensichtliches Beispiel: kleine endliche Menge, Regel, alles ausgeschrieben (bei ∼ die Tabelle aller Paare und die Menge R). Übersichtlich, Schritt für Schritt, mit viel Platz." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Beispiele mit Tag und Userrating",
+    x:"Jedes Beispiel der Operator-Seiten trägt einen Tag (#sim-quadrat) und den Status „noch kein Userrating“ oder die Bewertung des Nutzers. Übersicht aller Beispiele unter „Besondere Operatoren“. Bewertungen werden nur dokumentiert; überarbeitet wird gesammelt auf Ansage." },
   { d:"2026-12-05", s:"behalten", t:"Leitbild: ruhig und penibel aufgeräumt",
     x:"Gleiche Bauart für gleiche Dinge, klare Raster, nichts Verspieltes. Übernommen von der Analysis-1-Seite." },
   { d:"2026-12-05", s:"behalten", t:"Alles eckig, dezente Farben, Serifenschrift",
@@ -857,6 +896,9 @@ function renderRezept(key){
 const OP_COL = "#475569";
 const OPS = {};
 OPERATOREN.forEach(o => { OPS[o.key] = o; o.href = `#/operator/${o.key}`; });
+const RATING = { gut:"✓ gut", ok:"○ geht so", schlecht:"✗ hilft nicht" };
+const exChips = b => `<span class="extag" title="Tag dieses Beispiels — zum Bewerten nennen">#${b.id}</span><span class="exr${b.rating ? " r-" + b.rating : ""}">${RATING[b.rating] || "noch kein Userrating"}</span>`;
+const opBeispiele = o => (o.konkret || []).concat(o.bsp || []);
 function renderOperatoren(){
   let h = crumbs([["#/", "Übersicht"], [null, "Besondere Operatoren"]]) +
     `<div class="titlebar" style="--c:${OP_COL}"><div class="ic">∼⊕</div><h1>Besondere Operatoren</h1><span class="pill">wird auf Zuruf erweitert</span></div>
@@ -866,6 +908,10 @@ function renderOperatoren(){
     if(list.length) h += `<div class="blockh">${g[0]}</div><div class="htiles">` + list.map(o =>
       `<a class="htile" style="--hc:${g[1]}" href="${o.href}"><span class="hi op">${o.sym}</span><span class="hb"><span class="ht">${o.name} <span class="opl">„${o.lies}“</span></span><small>${o.tag}</small></span></a>`).join("") + `</div>`;
   });
+  const ex = OPERATOREN.flatMap(o => opBeispiele(o).map(b => ({ o, b }))), rated = ex.filter(e => e.b.rating).length;
+  h += `<div class="blockh">Beispiele und Bewertungen <small>${ex.length} Beispiele · ${rated} bewertet · ${ex.length - rated} noch ohne Userrating</small></div>
+     <p class="sub" style="margin-top:0">Jedes Beispiel trägt einen Tag wie <code>#sim-quadrat</code>. Tag nennen und sagen, wie gut es funktioniert hat — die Bewertung wird hier eingetragen; überarbeitet werden die Beispiele später gesammelt.</p>
+     <div class="extab">` + ex.map(e => `<a class="exrow" href="${e.o.href}/x-${e.b.id}"><span class="extag">#${e.b.id}</span><span class="exo">${e.o.sym}</span><span>${e.b.t}</span><span class="exr${e.b.rating ? " r-" + e.b.rating : ""}">${RATING[e.b.rating] || "noch kein Userrating"}</span><span class="exn">${e.b.notiz || ""}</span></a>`).join("") + `</div>`;
   app.innerHTML = h;
 }
 function renderOperator(key){
@@ -883,13 +929,17 @@ function renderOperator(key){
        <div class="kr w"><span class="lbl">Wozu</span><div>${o.wozu}</div></div>
        ${vis}
      </div></article>`;
+  if((o.konkret || []).length) h += `<div class="blockh">Ganz konkret <small>kleine Menge, alles ausgeschrieben</small></div>` +
+     (o.konkretLead ? `<p class="oplead">${o.konkretLead}</p>` : "") +
+     o.konkret.map((b, bi) => `<section class="opx" id="x-${b.id}" style="--c:${col}"><header><span class="opxn">Beispiel ${bi + 1}</span><h3>${b.t}</h3>${exChips(b)}</header>` +
+       b.schritte.map((st, si) => `<div class="opxr"><span class="lbl"><i>${si + 1}</i>${st.l}</span><div class="opxb"><div class="opxt">${st.x || ""}</div>${st.fig ? `<div class="opxf">${FIG[st.fig] ? FIG[st.fig]() : `Skizze „${esc(st.fig)}“ fehlt`}</div>` : ""}</div></div>`).join("") + `</section>`).join("");
   if(o.zeile) h += `<div class="blockh">So liest man die Zeile <small>Stück für Stück</small></div>
      <div class="opz" style="--c:${col}"><div class="opzf">\\[${o.zeile}\\]</div>` +
      (o.teile || []).map(t => `<div class="opr"><div>\\(${t[0]}\\)</div><div>${t[1]}</div></div>`).join("") +
      (o.fazit ? `<div class="opzs">${o.fazit}</div>` : "") + `</div>`;
   h += `<div class="blockh">Genau <small>Definition und Beispiele in sauberer Notation</small></div>
      <div class="opd" style="--c:${col}"><span class="lbl">Definition</span>${o.genau}</div>` +
-     (o.bsp || []).map(b => `<div class="opb"><h3>${b.t}</h3><div class="opf">\\[${b.f}\\]</div><div>${b.x}</div></div>`).join("") +
+     (o.bsp || []).map(b => `<div class="opb" id="x-${b.id}"><div class="opbh"><h3>${b.t}</h3>${exChips(b)}</div><div class="opf">\\[${b.f}\\]</div><div>${b.x}</div></div>`).join("") +
      (o.achtung ? `<div class="fallen"><span class="lbl" style="--fc:var(--s2)">Achtung</span>${o.achtung}</div>` : "");
   if(links) h += `<div class="tlinks"><span class="lbl">Dazu</span><span>${links}</span></div>`;
   if(ts.length) h += `<div class="blockh">Aufgaben, in denen das Zeichen vorkommt</div><div class="linkgrid">` + ts.map(taskLink).join("") + `</div>`;
@@ -1043,7 +1093,7 @@ function hashOk(href){
   if(p[0] === "stoff") return !!STOFF[p[1]] && anchorOk(STOFF[p[1]].karten.map(k => "k-" + k.id));
   if(p[0] === "rezept") return !!REZ[p[1]];
   if(p[0] === "operatoren") return true;
-  if(p[0] === "operator") return !!OPS[p[1]];
+  if(p[0] === "operator") return !!OPS[p[1]] && anchorOk(opBeispiele(OPS[p[1]]).map(b => "x-" + b.id));
   if(p[0] === "ue"){ const u = UEB.find(x => String(x.n) === p[1]); return !!u && anchorOk((u.haus || []).concat(u.bonus ? [u.bonus] : []).map(x => "a-" + x.id).concat((u.praesenz || []).concat(u.zusatz || []).map(m => m.id))); }
   if(p[0] === "vu"){ const v = VUE.find(x => String(x.n) === p[1]); return !!v && anchorOk(v.aufgaben.map(x => "a-" + x.id)); }
   if(p[0] === "testat"){ const t = TESTATE.find(x => String(x.n) === p[1]); return !!t && anchorOk(t.aufgaben.map(x => "a-" + x.id)); }
@@ -1052,7 +1102,9 @@ function hashOk(href){
 window.siteCheck = async function(){
   const routes = ["", "notizen"].concat(BEREICHE.map(b => "bereich/" + b.key), THEMEN.map(s => "stoff/" + s.id), REZEPTE.map(r => "rezept/" + r.key), ["operatoren"], OPERATOREN.map(o => "operator/" + o.key),
     UEB.map(u => "ue/" + u.n), VUE.map(v => "vu/" + v.n), TESTATE.map(t => "testat/" + t.n));
-  const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.concat(OPERATOREN).filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
+  const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.concat(OPERATOREN, OPERATOREN.flatMap(o => (o.konkret || []).flatMap(b => b.schritte))).filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
+  const exIds = OPERATOREN.flatMap(o => opBeispiele(o).map(b => b.id));
+  exIds.forEach((id, i) => { if(!id || exIds.indexOf(id) !== i) rep.doppelteIds.push("Beispiel-Tag fehlt oder doppelt: " + id); });
   const files = new Set();
   for(const r of routes){
     show(r);
