@@ -36,7 +36,7 @@ window.OPERATOREN = [
   fig:"opsim", figc:r`\(M=\R\), Regel: Differenz ganzzahlig. Gleiche Farbe = äquivalent: \(0{,}3\sim1{,}3\sim2{,}3\), aber \(0{,}3\not\sim0{,}8\).`,
   konkretLead:r`Eine Relation festlegen heißt: für <b>jedes Paar</b> \((a,b)\) entscheiden, ob \(a\sim b\) gelten soll. Die Regel hinter \(:\Leftrightarrow\) trifft diese Entscheidung — und alle Paare, für die sie wahr ist, bilden zusammen eine Menge \(R\) von Paaren. Mehr ist \(\sim\) nicht.`,
   konkret:[
-    { id:"sim-quadrat", rating:4, notiz:"Vom Nutzer als gut genannt (05.12.2026) — als 4 Sterne eingetragen, bis er eine Zahl nennt. Kleine endliche Menge, Regel, alle wahren Paare als Menge R ausgeschrieben.",
+    { id:"sim-quadrat", rating:5, notiz:"Vom Nutzer mit 5 Sternen bewertet (05.12.2026). Kleine endliche Menge, Regel, alle wahren Paare als Menge R ausgeschrieben.",
       t:r`Gleiches Quadrat`,
       schritte:[
         { l:"Menge", x:r`\[M=\{-2,\,-1,\,0,\,1,\,2\}\]` },

@@ -200,8 +200,7 @@ Der Nutzer sagt von Zeit zu Zeit, welche Beispiele für ihn funktionieren. Das w
 
 - Stoff bis Vorlesungswoche 8: Grundlagen · Gruppen und Körper · Vektorräume · lineare Abbildungen bis Dualraum.
 - Übungsblätter 0–7, Vortragsübungen 1–7, Testat 1 eingepflegt.
-- Besondere Operatoren: ∼, [a], ⊕ mit 15 Beispielen; 1 bewertet (`sim-quadrat`: 4 Sterne — der Nutzer hatte „gut“ gesagt,
-  eine Zahl hat er noch nicht genannt), 14 noch ohne Userrating.
+- Besondere Operatoren: ∼, [a], ⊕ mit 15 Beispielen; 1 bewertet (`sim-quadrat`: 5 Sterne), 14 noch ohne Userrating.
 - **Lösungen sind selbst hergeleitet.** Die Musterlösungen der Übungsblätter sind handschriftliche Scans (nicht maschinenlesbar) und
   wurden nicht Zeile für Zeile abgeglichen; Testat 1 und Vortragsübung 1.3 folgen der getippten Musterlösung.
   Bei Gelegenheit die Hausaufgaben-Lösungen gegen die Scans gegenlesen.
