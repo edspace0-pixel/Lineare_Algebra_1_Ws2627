@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übersicht Lineare Algebra 1</title>
+<!--
+  Lineare Algebra 1 (Uni Stuttgart, WS 2026/27) — Lernübersicht. Läuft offline, ohne Build-Schritt.
+
+  AUFBAU   index.html                  Layout (CSS) + Engine (Routing, Darstellung, Suche) + Design-Notizen
+           website_data/material.js    Dateilinks — erzeugt von material_scan.py, nie von Hand ändern
+           website_data/figs.js        Skizzen für die Kurzform-Karten
+           website_data/stoff.js       Stoff: Teile, Themen, Karten (Kurzform + Langform)
+           website_data/rezepte.js     Schnellzugriff: Rezepte
+           website_data/uebung.js      Übungsblätter (Hausaufgaben ausgearbeitet)
+           website_data/vu.js          Vortragsübungen
+           website_data/testat.js      Testate (nur Selbsttest)
+  DOKU     website_data/WORKFLOW.md
+-->
+<style>
+:root{
+  --bg:#f5f6fb; --panel:#ffffff; --ink:#1b2233; --muted:#64708b; --line:#e4e8f2; --accent:#5b4bd6;
+  --g1:#4f46e5; --g1-soft:#e0e7ff;
+  --ch1:#4f46e5; --ch2:#0d9488; --ch3:#b45309; --ch4:#be185d;
+  --t-def:#2563eb; --t-satz:#7c3aed; --t-technik:#059669; --t-bsp:#c2410c;
+  --te:#16a34a;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --c-vt:#0e7490; --c-ue:#b45309; --c-te:#15803d; --c-kl:#9f1239; --c-vl:#4338ca;
+  --serif:"Latin Modern Roman","CMU Serif","Computer Modern Serif",Cambria,Georgia,"Times New Roman",serif;
+  --shadow:0 1px 2px rgba(15,23,42,.07);
+  --pad:clamp(16px,2.6vw,44px);
+}
+[data-theme="dark"]{
+  --bg:#0f141b; --panel:#161d27; --ink:#e6edf6; --muted:#94a2b6; --line:#26303d; --accent:#a5b4fc;
+  --g1:#818cf8; --g1-soft:#20263c;
+  --ch1:#818cf8; --ch2:#2dd4bf; --ch3:#fbbf24; --ch4:#f472b6;
+  --t-def:#60a5fa; --t-satz:#a78bfa; --t-technik:#34d399; --t-bsp:#fb923c;
+  --te:#22c55e;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+/* Grundsatz (siehe Design-Notizen): ruhig, penibel aufgeräumt, alles eckig, Serifenschrift, volle Breite am PC. */
+*{box-sizing:border-box; border-radius:0 !important}
+html,body{margin:0}
+/* body NICHT auf height:100% setzen — sonst endet der Sticky-Bereich des Kopfs nach einer Bildschirmhöhe */
+body{background:var(--bg); color:var(--ink); font:16.5px/1.65 var(--serif); display:flex; flex-direction:column; min-height:100vh}
+a{color:var(--accent)}
+button,input{font:inherit; font-family:var(--serif)}
+button{cursor:pointer}
+[hidden]{display:none !important}
+code{background:var(--bg); border:1px solid var(--line); padding:1px 5px; font-size:.8em}
+.btn{background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:6px 12px; box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45; cursor:default; border-color:var(--line)}
+.btn.sm{padding:3px 10px; font-size:.84em; box-shadow:none}
+.lbl{display:block; font-size:11px; letter-spacing:1px; text-transform:uppercase; font-weight:700; color:var(--fc,var(--muted))}
+.pill{display:inline-block; font-size:12px; font-weight:700; padding:1px 9px; background:var(--panel); color:var(--ink); border:1px solid var(--line); vertical-align:1px; white-space:nowrap}
+
+/* ---------- Kopf ---------- */
+body>header{position:sticky; top:0; z-index:30; background:var(--panel); border-bottom:1px solid var(--line); box-shadow:var(--shadow)}
+.hwrap{padding:10px var(--pad); display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:11px; font-weight:700; letter-spacing:.2px; text-decoration:none; color:inherit}
+.brand .logo{width:34px; height:34px; display:grid; place-items:center; color:#fff; font-weight:800; font-size:20px; background:var(--g1)}
+[data-theme="dark"] .brand .logo{color:#0f141b}
+.brand small{display:block; font-weight:500; color:var(--muted); font-size:11.5px}
+.spacer{flex:1}
+.search{position:relative}
+.search input{width:270px; max-width:52vw; padding:8px 12px 8px 32px; border:1px solid var(--line); background:var(--bg); color:var(--ink)}
+.search .ic{position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px}
+.results{position:absolute; top:110%; left:0; right:0; min-width:300px; background:var(--panel); border:1px solid var(--line); box-shadow:0 8px 24px rgba(15,23,42,.14); max-height:380px; overflow:auto; display:none; z-index:40}
+.results.show{display:block}
+.results a{display:block; padding:8px 12px; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); line-height:1.35}
+.results a:last-child{border-bottom:0}
+.results a:hover,.results a.active{background:var(--bg)}
+.results .tag{font-size:11.5px; color:var(--muted)}
+.disc{background:var(--bg); border-bottom:1px solid var(--line); color:var(--muted); font-size:12.5px; line-height:1.45; padding:6px var(--pad)}
+
+/* ---------- Seite ---------- */
+main{flex:1; width:100%; padding:20px var(--pad) 56px}
+footer{border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; padding:12px var(--pad)}
+.crumbs{display:flex; gap:6px; flex-wrap:wrap; align-items:center; color:var(--muted); font-size:13.5px; margin-bottom:16px}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs .sep{opacity:.5}
+.hero{margin:2px 0 8px}
+.hero h1{font-size:27px; margin:0 0 4px}
+.hero h1 .sem{color:var(--muted); font-weight:600; font-size:19px}
+.hero p{color:var(--muted); margin:0}
+.sechead{font-size:13.5px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; color:var(--muted); margin:34px 0 10px}
+.sub{color:var(--muted); font-size:14.5px; margin:-4px 0 12px}
+.titlebar{display:flex; align-items:center; gap:13px; flex-wrap:wrap; margin-bottom:6px; --c:var(--g1)}
+.titlebar .ic{min-width:46px; height:46px; padding:0 8px; display:grid; place-items:center; color:#fff; font-size:22px; font-weight:800; flex:none; background:var(--c)}
+[data-theme="dark"] .titlebar.sk .ic{color:#0f141b}
+.titlebar h1{font-size:25px; margin:0; line-height:1.25}
+.titlebar h1 .h1sub{color:var(--muted); font-weight:600; font-size:18px}
+.lead{color:var(--muted); margin:4px 0 18px}
+.blockh{font-size:14.5px; font-weight:800; letter-spacing:.4px; color:var(--accent); margin:30px 0 12px; padding-bottom:6px; border-bottom:2px solid var(--line); display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.blockh small{font-weight:500; color:var(--muted); letter-spacing:0}
+.note{border-left:3px solid var(--fc,var(--s1)); background:color-mix(in srgb, var(--fc,var(--s1)) 7%, var(--panel)); padding:10px 16px; font-size:.95em; margin:0 0 14px}
+.note.warn{--fc:var(--s4)}
+.note.ok{--fc:var(--te)}
+.pn{display:flex; justify-content:space-between; gap:12px; margin-top:30px; font-size:.92em; flex-wrap:wrap}
+.pn a{text-decoration:none}
+.ctl{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin:0 0 10px}
+
+/* ---------- Startseite: Bereiche ---------- */
+.areas{display:grid; grid-template-columns:repeat(auto-fit,minmax(172px,1fr)); gap:14px}
+.area{position:relative; display:flex; flex-direction:column; gap:5px; padding:18px 18px 16px; color:#fff; text-decoration:none; min-height:140px; background:var(--c); transition:transform .1s}
+.area:hover{transform:translateY(-3px)}
+.area .ai{font-size:30px; line-height:1.1}
+.area .at{font-weight:800; font-size:20px; margin-top:2px}
+.area .as{font-size:13.5px; opacity:.96; line-height:1.4}
+.area .badge{position:absolute; top:12px; right:12px; font-size:11.5px; font-weight:700; background:rgba(255,255,255,.24); padding:2px 9px}
+.area.main .badge{background:#fff; color:var(--c)}
+
+/* ---------- Startseite: Schnellzugriff (Rezepte), farbcodiert nach Gruppe ---------- */
+.hleg{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13.5px; color:var(--muted); margin:-4px 0 10px}
+.hleg i{display:inline-block; width:11px; height:11px; margin-right:6px; background:var(--hc); vertical-align:-1px}
+.htiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:11px}
+.htile{display:flex; align-items:center; gap:12px; padding:11px 13px; background:var(--hc); text-decoration:none; color:#fff; transition:transform .08s}
+.htile:hover{transform:translateY(-2px)}
+.htile .hi{width:44px; height:44px; display:grid; place-items:center; font-weight:800; background:rgba(255,255,255,.2); flex:none; font-size:17px}
+.htile .hb{min-width:0}
+.htile .ht{display:block; font-weight:700; font-size:15.5px; line-height:1.3}
+.htile small{display:block; color:rgba(255,255,255,.92); font-size:12.5px; line-height:1.35}
+.htile .hs{margin-left:auto; font-size:11px; font-weight:700; white-space:nowrap; padding:1px 8px; border:1px solid rgba(255,255,255,.65)}
+
+/* ---------- Mindmap ---------- */
+.mapbox{background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); overflow:hidden}
+.mapbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 12px; border-bottom:1px solid var(--line)}
+.seg{display:inline-flex; border:1px solid var(--line)}
+.seg button{border:0; background:var(--panel); color:var(--ink); padding:6px 12px; font-size:13.5px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent); color:#fff}
+[data-theme="dark"] .seg button.on{color:#0f141b}
+.mmcrumb{font-size:13.5px; color:var(--muted)}
+.mmcrumb b{color:var(--ink)}
+.mapwrap{overflow-x:auto; background:radial-gradient(circle at 50% 50%, var(--bg) 0%, var(--panel) 70%)}
+svg.mm{display:block; width:100%; min-width:720px; height:auto; max-height:640px; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.mm-edge{stroke:var(--c); stroke-opacity:.5; stroke-width:2; fill:none}
+.mm-node{cursor:pointer; outline:none}
+.mm-node rect{fill:var(--panel); stroke:var(--c); stroke-width:1.8}
+.mm-node.branch rect{fill:color-mix(in srgb, var(--c) 15%, var(--panel)); stroke-width:2.2}
+.mm-node.center rect{fill:var(--c); stroke:none}
+.mm-node text{fill:var(--ink); font-size:13px; font-weight:650; text-anchor:middle}
+.mm-node.center text{fill:#fff; font-size:15px; font-weight:800}
+[data-theme="dark"] .mm-node.center text{fill:#0f141b}
+.mm-node text.mm-sub{font-size:10.5px; font-weight:600; fill:var(--muted)}
+.mm-node.center text.mm-sub{fill:rgba(255,255,255,.88)}
+[data-theme="dark"] .mm-node.center text.mm-sub{fill:rgba(15,20,27,.8)}
+.mm-node:hover rect,.mm-node:focus rect{stroke-width:3.2}
+.maphint{font-size:12.5px; color:var(--muted); padding:8px 12px; border-top:1px solid var(--line)}
+
+/* ---------- Stoff-Liste (Startseite) ---------- */
+.chlist{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:12px; align-items:start}
+.chblock{background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow)}
+.chhead{padding:11px 16px; display:flex; align-items:center; gap:11px}
+.chnum{width:30px; height:30px; display:grid; place-items:center; color:#fff; font-weight:800; background:var(--c); flex:none}
+[data-theme="dark"] .chnum{color:#0f141b}
+.cht{font-weight:800; font-size:16.5px}
+.secrow{display:flex; align-items:center; gap:10px; padding:7px 16px; border-top:1px solid var(--line); text-decoration:none; color:var(--ink)}
+.secrow:hover{background:var(--bg)}
+.snum{font-weight:800; font-size:12.5px; padding:1px 7px; border:1.5px solid var(--c); color:var(--c); white-space:nowrap}
+.secrow .sx{margin-left:auto; font-size:12.5px; color:var(--muted); white-space:nowrap}
+
+/* ---------- Material-Karten und Datei-Slots ---------- */
+.matgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:13px}
+.matcard{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--c,var(--line)); padding:13px 15px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:9px; scroll-margin-top:84px}
+.matcard .mct{font-weight:800; font-size:17px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.matcard .mct a{color:inherit; text-decoration:none}
+.matcard .mct a:hover{text-decoration:underline}
+.matcard .date{font-size:13px; font-weight:500; color:var(--muted)}
+.matcard .mth{font-size:.95em; color:var(--muted); margin-top:-4px}
+.matcard ul{margin:0; padding-left:18px; font-size:.95em}
+.matcard .go{font-weight:700; text-decoration:none; margin-top:auto}
+.matcard .go:hover{text-decoration:underline}
+.matcard.flash,.kk.flash,.task.flash,.mini.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.slots{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px}
+.slots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot{display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:7px 9px; font-size:13px; line-height:1.3; text-decoration:none; min-height:58px; --sc:var(--line)}
+.slot .si{font-size:16px; line-height:1.15}
+.slot .sl{font-weight:700}
+.slot small{font-size:11px; line-height:1.25}
+.slot.s-aufgabe{--sc:#0ea5e9} .slot.s-loesung{--sc:#22c55e} .slot.s-abgabe{--sc:#f59e0b} .slot.s-feedback{--sc:#a855f7}
+.slot.on{background:var(--panel); border:1.5px solid var(--sc); color:var(--ink)}
+.slot.on:hover{background:color-mix(in srgb, var(--sc) 12%, var(--panel))}
+.slot.off{background:var(--bg); border:1.5px dashed var(--line); color:var(--muted); opacity:.75}
+.slots.wide{max-width:640px; margin:0 0 14px}
+@media (max-width:560px){ .slots{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.linkgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:9px}
+.tl{display:flex; gap:10px; align-items:baseline; padding:8px 12px; border:1px solid var(--line); background:var(--panel); text-decoration:none; color:var(--ink); line-height:1.35}
+.tl:hover{border-color:var(--kc,var(--accent))}
+.tlb{font-size:12px; font-weight:800; color:#fff; background:var(--kc,var(--accent)); padding:1px 8px; white-space:nowrap}
+[data-theme="dark"] .tlb{color:#0f141b}
+.k-ha{--kc:#b45309} .k-vu{--kc:#0e7490} .k-te{--kc:#15803d} .k-pz{--kc:#64748b}
+[data-theme="dark"] .k-ha{--kc:#fbbf24} [data-theme="dark"] .k-vu{--kc:#22d3ee} [data-theme="dark"] .k-te{--kc:#4ade80} [data-theme="dark"] .k-pz{--kc:#94a2b6}
+
+/* ---------- Punkte (Zulassung) ---------- */
+.pkt{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c-ue); padding:12px 16px; margin:0 0 18px}
+.pkt h2{margin:0 0 2px; font-size:1.05em}
+.pkt p{margin:2px 0 8px; color:var(--muted); font-size:.93em}
+.pbar{position:relative; height:16px; background:var(--bg); border:1px solid var(--line); max-width:560px}
+.pbar i{display:block; height:100%; background:var(--c-ue)}
+.pbar.ok i{background:var(--te)}
+.pbar b{position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; background:var(--ink)}
+.ptxt{font-size:.95em; margin-top:6px}
+.pin{width:64px; padding:2px 6px; border:1px solid var(--line); background:var(--bg); color:var(--ink); text-align:right}
+.prow{font-size:.93em; color:var(--muted); display:flex; align-items:center; gap:8px}
+
+/* ---------- Stoff: Karten mit Kurzform und Langform ---------- */
+.kern{border-left:3px solid var(--s3); background:color-mix(in srgb, var(--s3) 8%, var(--panel)); padding:10px 16px; margin:0 0 16px}
+.kk{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); margin:0 0 14px; scroll-margin-top:84px; box-shadow:var(--shadow)}
+.kkh{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:10px 16px 0}
+.kkh h3{margin:0; font-size:1.1em}
+.sty{font-size:10.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:#fff; background:var(--c,var(--accent)); padding:1px 7px; white-space:nowrap}
+[data-theme="dark"] .sty{color:#0f141b}
+.kkh .lfbtn{margin-left:auto}
+.kkg{display:grid; grid-template-columns:minmax(0,1fr) minmax(200px,280px); gap:0 28px; padding:6px 16px 12px; align-items:start}
+.kkg.nofig{grid-template-columns:minmax(0,1fr)}
+.kr{grid-column:1; display:grid; grid-template-columns:96px minmax(0,1fr); gap:0 12px; padding:7px 0; align-items:baseline}
+.kr.i{grid-row:1} .kr.d{grid-row:2; border-top:1px dashed var(--line)} .kr.w{grid-row:3; border-top:1px dashed var(--line)}
+.kr .lbl{padding-top:3px}
+.kr.i{--fc:var(--s1)} .kr.d{--fc:var(--c)} .kr.w{--fc:var(--s3)}
+.kr>div,.lr>div{min-width:0; overflow-x:auto; overflow-y:hidden; padding-bottom:1px}
+.kkf{grid-column:2; grid-row:1 / span 3; align-self:center; margin:6px 0; text-align:center}
+.kkf figcaption{font-size:.84em; color:var(--muted); margin-top:5px; line-height:1.4}
+.kkf .mini{font-size:.95em; text-align:left; border-left:3px solid var(--s4); background:color-mix(in srgb, var(--s4) 9%, var(--panel)); padding:8px 12px}
+.kkl{border-top:1px solid var(--line); padding:4px 16px 10px; background:color-mix(in srgb, var(--c) 4%, var(--panel))}
+.lr{display:grid; grid-template-columns:96px minmax(0,1fr); gap:0 12px; padding:9px 0; align-items:baseline}
+.lr + .lr{border-top:1px dashed var(--line)}
+.lr .lbl{padding-top:3px}
+.lr.achtung{--fc:var(--s2)} .lr.beispiele{--fc:var(--s4)} .lr.warum{--fc:var(--s7)} .lr.typisch{--fc:var(--s3)} .lr.genau{--fc:var(--c)}
+.kk .katex-display,.teilb .katex-display,.tq .katex-display,.rz .katex-display{margin:.5em 0}
+@media (max-width:820px){
+  .kkg{grid-template-columns:minmax(0,1fr)}
+  .kkf{grid-column:1; grid-row:3; margin:8px 0}
+  .kr.w{grid-row:4}
+  .kr,.lr{grid-template-columns:minmax(0,1fr)}
+}
+/* Skizzen */
+svg.fig{display:block; width:100%; max-width:290px; height:auto; margin:0 auto; color:var(--ink)}
+.fig .l{fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round}
+.fig .f{fill:currentColor; fill-opacity:.16}
+.fig .ff{fill:currentColor; stroke:none}
+.fig .fp{fill:var(--panel); stroke:none}
+.fig .grp{opacity:.22}
+.fig .da{stroke-dasharray:4 3.5}
+.fig .th{stroke-width:2.5}
+.fig .tn{stroke-width:.8; stroke-opacity:.65}
+.fig text{fill:currentColor; stroke:none; font:13px var(--serif); text-anchor:middle}
+.fig text.tl{text-anchor:start} .fig text.tr{text-anchor:end}
+.fig text.ti{font-style:italic} .fig text.ts{font-size:11.5px} .fig text.tb{font-weight:700}
+.fig .ca{color:var(--s1)} .fig .cb{color:var(--s2)} .fig .cc{color:var(--s3)} .fig .cd{color:var(--s7)} .fig .ce{color:var(--s8)} .fig .cm{color:var(--muted)}
+table.wt{border-collapse:collapse; margin:4px auto}
+.wt th,.wt td{border:1px solid var(--line); padding:2px 11px; text-align:center}
+.wt th{background:var(--bg); font-weight:700}
+.wt.plain th{font-weight:700}
+.tabrow{display:flex; gap:10px 32px; justify-content:center; align-items:flex-start; flex-wrap:wrap}
+.tabrow table.wt{margin:4px 0}
+.pasc div{display:flex; justify-content:center; gap:4px; line-height:1.5}
+.pasc span{min-width:22px; text-align:center}
+
+/* ---------- Aufgaben: aufklappbare Karten ---------- */
+.task{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--kc,var(--accent)); margin:0 0 12px; scroll-margin-top:84px; box-shadow:var(--shadow)}
+.task[open]{margin-bottom:28px}
+.task>summary{list-style:none; cursor:pointer; padding:11px 16px; display:flex; gap:12px; align-items:baseline; flex-wrap:wrap}
+.task>summary::-webkit-details-marker,.teil>summary::-webkit-details-marker,.mini>summary::-webkit-details-marker{display:none}
+.task>summary::before{content:"\25B8"; color:var(--muted); font-size:13px; width:12px}
+.task[open]>summary::before{content:"\25BE"}
+.task[open]>summary{border-bottom:1px solid var(--line)}
+.tnr{font-weight:800; color:var(--kc,var(--accent)); white-space:nowrap}
+.tt{font-weight:700; flex:1; min-width:180px}
+.tp{font-size:.84em; color:var(--muted); white-space:nowrap}
+.taskb{padding:14px 22px 18px}
+.tq,.idee,.merk{border-left:3px solid var(--fc,#64748b); background:var(--fb,transparent); padding:9px 16px; margin-top:14px; overflow-x:auto; overflow-y:hidden}
+.tq{--fb:var(--bg); margin-top:0}
+.idee{--fc:var(--s1); --fb:color-mix(in srgb, var(--s1) 7%, var(--panel))}
+.merk{--fc:var(--s7); --fb:color-mix(in srgb, var(--s7) 8%, var(--panel))}
+.tq ul,.tq ol,.teilb ul,.teilb ol{margin:.3em 0; padding-left:22px}
+.teil{border:1px solid var(--line); margin-top:12px}
+.teil>summary{list-style:none; cursor:pointer; padding:9px 14px; display:flex; gap:10px; align-items:baseline}
+.teil>summary::before{content:"\25B8"; color:var(--muted); font-size:12px}
+.teil[open]>summary::before{content:"\25BE"}
+.teil[open]>summary{border-bottom:1px dashed var(--line); background:var(--bg)}
+.tk{font-weight:800; white-space:nowrap}
+.ta{flex:1; min-width:0}
+.teil>summary .sh{margin-left:auto; font-size:.8em; color:var(--muted); white-space:nowrap}
+.teil[open]>summary .sh{display:none}
+.teilb{padding:8px 16px 12px; line-height:1.8; overflow-x:auto; overflow-y:hidden}
+.teilb p{margin:.45em 0}
+.teilb .merk{margin:10px 0 2px}
+.tlinks{margin-top:14px; font-size:.92em; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.tlinks a{text-decoration:none; font-weight:700}
+.tlinks a:hover{text-decoration:underline}
+.minis{border:1px solid var(--line); background:var(--panel)}
+.mini{scroll-margin-top:84px}
+.mini + .mini{border-top:1px solid var(--line)}
+.mini>summary{list-style:none; cursor:pointer; padding:7px 14px; display:flex; gap:12px; align-items:baseline}
+.mini>summary::before{content:"\25B8"; color:var(--muted); font-size:12px}
+.mini[open]>summary::before{content:"\25BE"}
+.mini>summary .tnr{min-width:52px}
+.mini>div{padding:2px 14px 10px 90px; overflow-x:auto; overflow-y:hidden}
+@media (max-width:640px){ .taskb{padding:12px 12px 14px} .teilb{padding:8px 12px 12px} .mini>div{padding-left:14px} }
+
+/* ---------- Rezepte ---------- */
+.rz{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); padding:6px 18px 12px; box-shadow:var(--shadow)}
+.rz ol{margin:8px 0; padding:0; list-style:none; counter-reset:rz}
+.rz ol li{counter-increment:rz; display:grid; grid-template-columns:34px minmax(0,1fr); gap:0 10px; padding:8px 0; align-items:baseline}
+.rz ol li + li{border-top:1px dashed var(--line)}
+.rz ol li::before{content:counter(rz); font-weight:800; border:1.5px solid var(--ink); width:26px; height:26px; display:grid; place-items:center; font-size:.9em}
+.rz ol li>div{min-width:0; overflow-x:auto; overflow-y:hidden}
+.muster{border-left:3px solid var(--s7); background:color-mix(in srgb, var(--s7) 7%, var(--panel)); padding:10px 16px; margin:14px 0 0; overflow-x:auto; overflow-y:hidden}
+.fallen{border-left:3px solid var(--s2); background:color-mix(in srgb, var(--s2) 7%, var(--panel)); padding:10px 16px; margin:14px 0 0}
+.fallen ul{margin:2px 0 0; padding-left:20px}
+
+/* ---------- Merkzettel (Klausur) ---------- */
+.mz{background:var(--panel); border:1px solid var(--line); margin:0 0 12px}
+.mz>summary{cursor:pointer; padding:9px 16px; font-weight:800; list-style:none; display:flex; gap:10px; align-items:baseline}
+.mz>summary::-webkit-details-marker{display:none}
+.mz>summary::before{content:"\25B8"; color:var(--muted); font-size:12px}
+.mz[open]>summary::before{content:"\25BE"}
+.mzr{display:grid; grid-template-columns:minmax(150px,250px) minmax(0,1fr); gap:0 18px; padding:7px 16px; border-top:1px solid var(--line); align-items:baseline}
+.mzr a{text-decoration:none; font-weight:700; color:var(--ink)}
+.mzr a:hover{text-decoration:underline}
+.mzr>div{min-width:0; overflow-x:auto; overflow-y:hidden}
+@media (max-width:640px){ .mzr{grid-template-columns:minmax(0,1fr)} }
+
+/* ---------- Design-Notizen ---------- */
+.dnote{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--c); padding:10px 16px; margin:0 0 10px}
+.dnote h3{margin:0 0 2px; font-size:1.02em}
+.dnote p{margin:0}
+.dnote .dst{float:right; font-size:12px; color:var(--muted); margin-left:12px}
+
+#totop{position:fixed; right:18px; bottom:18px; z-index:20; display:none; width:40px; height:40px; background:var(--panel); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); font-size:18px}
+#totop.show{display:block}
+@media (max-width:560px){ .search input{width:140px} .brand small{display:none} .hbtn span{display:none} }
+</style>
+<link rel="stylesheet" href="website_data/katex/katex.min.css">
+<script src="website_data/katex/katex.min.js"></script>
+<script src="website_data/katex/auto-render.min.js"></script>
+<script src="website_data/material.js"></script>
+<script src="website_data/figs.js"></script>
+<script src="website_data/stoff.js"></script>
+<script src="website_data/rezepte.js"></script>
+<script src="website_data/uebung.js"></script>
+<script src="website_data/vu.js"></script>
+<script src="website_data/testat.js"></script>
+</head>
+<body>
+<header><div class="hwrap">
+  <a class="brand" href="#/"><div class="logo">λ</div><div>Übersicht Lineare Algebra 1<small>Witt · Uni Stuttgart · WS 2026/27</small></div></a>
+  <div class="spacer"></div>
+  <div class="search"><span class="ic">🔍</span><input id="search" type="search" placeholder="Suchen: Begriff, Aufgabe, Rezept …" autocomplete="off"><div class="results" id="results"></div></div>
+  <a class="btn hbtn" href="#/notizen" title="Design-Notizen: Layout-Wünsche und Leitlinien">📝<span> Notizen</span></a>
+  <button class="btn" id="theme" title="Hell/Dunkel umschalten">🌙</button>
+</div></header>
+<div class="disc">Hinweis: Diese Seite wurde von einer KI erstellt und dient nur der privaten Nutzung. Der Inhalt orientiert sich am Modul Lineare Algebra 1 an der Universität Stuttgart; Übungsblätter, Vortragsübungen, Testate und Tafelbilder stammen von dort. Kein eigenes geistiges Eigentum, kein Anspruch auf Richtigkeit oder Vollständigkeit.</div>
+<main id="app"></main>
+<footer id="foot"></footer>
+<button id="totop" title="Nach oben">↑</button>
+
+<script>
+"use strict";
+/* =====================================================================================================
+   DATEN in dieser Datei: Bereiche, Vorlesungswochen, Design-Notizen. Alles andere liegt in website_data/.
+   ===================================================================================================== */
+const BEREICHE = [
+  { key:"vt", icon:"🗣️", title:"Vortragsübung", tag:"Aufgaben mit Idee und Lösungsweg, zum Mitdenken", badge:"" },
+  { key:"ue", icon:"✍️", title:"Übung", tag:"Übungsblätter: Hausaufgaben ausgearbeitet, Punkte im Blick", badge:"zulassungsrelevant", main:true },
+  { key:"te", icon:"✅", title:"Testate", tag:"Probelauf unter Zeitdruck — zählt nicht", badge:"nur Selbsttest" },
+  { key:"kl", icon:"🎓", title:"Klausur", tag:"Merkzettel: alle Definitionen und Sätze auf einen Blick", badge:"" },
+  { key:"vl", icon:"📐", title:"Vorlesung", tag:"Tafelbilder nach Wochen, mit Themen", badge:"" }
+];
+/* Vorlesungswochen: Themen in eigenen Worten + zugehörige Stoff-Themen. Neue Woche = neue Zeile. */
+const VL = [
+  { n:1, th:["Mengen und Mengenbildung", "Abbildungen: Bild, Urbild, injektiv, surjektiv", "Gruppen: Definition, erste Folgerungen"], stoff:["A2","A3","B1"] },
+  { n:2, th:["Gruppen: Rechenregeln, Untergruppen", "Körper: Axiome, kleine Beispiele, Rechenregeln", "Binomische Formel"], stoff:["B1","B2","A4"] },
+  { n:3, th:["Vollständige Induktion", "Unterkörper, komplexe Zahlen", "Vektorräume, Untervektorräume, lineare Hülle"], stoff:["A4","B2","B4","C1","C2","C3"] },
+  { n:4, th:["Funktionenräume, Erzeugendensysteme", "Lineare Unabhängigkeit", "Basis und eindeutige Darstellung"], stoff:["C3","C4","C5"] },
+  { n:5, th:["Existenz von Basen, Basisergänzung", "Dimension", "Summen und direkte Summen"], stoff:["C5","C6"] },
+  { n:6, th:["Komplemente, Dimensionsformel für Summen", "Lineare Abbildungen: Grundbegriffe", "Kern und Bild"], stoff:["C6","D1","D2"] },
+  { n:7, th:["Festlegung durch Basisbilder, Isomorphie", "Dimensionsformel, Rang", "Affine Unterräume, Äquivalenzrelationen"], stoff:["D1","D2","D3","A5"] },
+  { n:8, th:["Quotientenvektorraum", "Homomorphiesatz", "Dualraum und duale Abbildung"], stoff:["D3","D4","D5"] }
+];
+/* Design-Notizen: EINZIGE Quelle für Layout-Wünsche. s: "offen" | "erledigt" (+ e:Datum) | "behalten". Neues immer als "offen" eintragen. */
+const DESIGN_NOTES = [
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Kurzform und Langform für jede Erklärung",
+    x:"Jede eigenständige Erklärung (neuer Begriff, Axiome, Satz) ist eine Karte. Kurzform immer sichtbar: Idee · Definition · einfache Skizze · Wozu. Langform auf Klick: skriptmäßig genau, mit Begründung, Beispielen und typischen Fallen. Einzelne Rechenschritte bekommen keine eigene Karte." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Übersichtlichkeit vor Fülle",
+    x:"Vollständig, aber so kurz wie möglich: höchstens fünf Karten pro Thema, Kurzform passt ohne Scrollen auf den Bildschirm, alles Weitere ist eingeklappt. Im Zweifel die intuitive Kernidee statt weiterer Details." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Übungsblätter im Mittelpunkt, Testate am Rand",
+    x:"Nur die Übungsblätter zählen für die Prüfungszulassung: Hausaufgaben sind vollständig ausgearbeitet, der Bereich Übung zeigt Abgaben und eine Punkteübersicht. Testate sind als reiner Selbsttest gekennzeichnet und knapp gehalten." },
+  { d:"2026-12-05", s:"erledigt", e:"2026-12-05", t:"Aufbau wie bei Analysis 1",
+    x:"Startseite: Bereiche (Vortragsübung · Übung · Testate · Klausur · Vorlesung), darunter Schnellzugriff, Mindmap und Stoff nach Themen. Doku in website_data/WORKFLOW.md, Design-Notizen hier auf der Seite." },
+  { d:"2026-12-05", s:"behalten", t:"Leitbild: ruhig und penibel aufgeräumt",
+    x:"Gleiche Bauart für gleiche Dinge, klare Raster, nichts Verspieltes. Übernommen von der Analysis-1-Seite." },
+  { d:"2026-12-05", s:"behalten", t:"Alles eckig, dezente Farben, Serifenschrift",
+    x:"Keine runden Ecken (Ausnahme: Kreise und Bögen in den Skizzen), flache Farben statt Verläufe, Felder mit farbiger linker Kante und einem Hauch Tönung, Schrift im LaTeX-Stil." },
+  { d:"2026-12-05", s:"behalten", t:"Volle Breite am PC, eigene Handy-Ansicht",
+    x:"Am großen Bildschirm wird die ganze Breite genutzt (Skizze neben dem Text); am Handy steht alles untereinander in der Reihenfolge Idee · Definition · Skizze · Wozu." },
+  { d:"2026-12-05", s:"behalten", t:"Aufgaben zum Aufklappen",
+    x:"Reihenfolge in jeder Aufgabe: Aufgabe → Idee → Teil-Lösungen (einzeln aufklappbar, zum Selbstprüfen) → Merke → Verweise auf Stoff und Rezepte." },
+  { d:"2026-12-05", s:"behalten", t:"Schnellzugriff farbcodiert, Bereiche als farbige Felder",
+    x:"Farbe = Gruppe. Die Bereichsfarben (Vortragsübung, Übung, Testat) tauchen an den zugehörigen Aufgaben wieder auf." },
+  { d:"2026-12-05", s:"behalten", t:"Eigene Themenstruktur, eigene Worte",
+    x:"Der Stoff ist in vier Teilen selbst gegliedert und selbst formuliert; keine Verweise auf Skript- oder Buchnummern. Oben steht der Hinweis zur Herkunft der Seite." }
+];
+
+/* =====================================================================================================
+   ENGINE
+   ===================================================================================================== */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function fileHref(rel){ return rel.split("/").map(encodeURIComponent).join("/"); }
+function fileLink(rel, label){ return `<a href="${fileHref(rel)}" target="_blank" rel="noopener">${label}</a>`; }
+const MACROS = { "\\R":"\\mathbb{R}", "\\N":"\\mathbb{N}", "\\Z":"\\mathbb{Z}", "\\Q":"\\mathbb{Q}", "\\C":"\\mathbb{C}", "\\F":"\\mathbb{F}",
+  "\\im":"\\operatorname{im}", "\\rg":"\\operatorname{rg}", "\\id":"\\operatorname{id}", "\\Abb":"\\operatorname{Abb}", "\\Hom":"\\operatorname{Hom}",
+  "\\Bij":"\\operatorname{Bij}", "\\ggT":"\\operatorname{ggT}", "\\Pot":"\\mathcal{P}", "\\lh":"\\langle #1 \\rangle" };
+function typeset(el){
+  if(!window.renderMathInElement) return;
+  try{ renderMathInElement(el, { delimiters:[ {left:"\\[", right:"\\]", display:true}, {left:"\\(", right:"\\)", display:false} ], macros:MACROS, throwOnError:false }); }catch(e){}
+}
+function crumbs(items){
+  return `<nav class="crumbs">` + items.map((it, i) => (i ? `<span class="sep">›</span>` : "") + (it[0] ? `<a href="${it[0]}">${it[1]}</a>` : `<span>${it[1]}</span>`)).join("") + `</nav>`;
+}
+
+/* ---------- abgeleitete Strukturen ---------- */
+const MAT = Object.assign({ ue:[], vu:[], vl:[], te:[], sonst:[], stand:"" }, window.MATERIAL || {});
+const matOf = (list, n) => MAT[list].find(x => x.n === n) || { n };
+const TYP = {
+  def:     { l:"Definition", c:"var(--t-def)",     r:"Definition" },
+  satz:    { l:"Satz",       c:"var(--t-satz)",    r:"Aussage" },
+  technik: { l:"Technik",    c:"var(--t-technik)", r:"Vorgehen" },
+  bsp:     { l:"Beispiel",   c:"var(--t-bsp)",     r:"Aufbau" }
+};
+const THEMEN = [];
+TEILE.forEach(tl => tl.themen.forEach(id => { const s = STOFF[id]; s.id = id; s.teil = tl; THEMEN.push(s); }));
+const KARTEN = [];
+THEMEN.forEach(s => s.karten.forEach(k => { k.thema = s; k.href = `#/stoff/${s.id}/k-${k.id}`; KARTEN.push(k); }));
+const REZ = {};
+REZEPTE.forEach(r => { REZ[r.key] = r; });
+const TASKS = [], MINIS = [];
+UEB.forEach(u => {
+  (u.haus || []).concat(u.bonus ? [u.bonus] : []).forEach(a => { a.kind = "ha"; a.lab = (a === u.bonus ? "Bonus " : "H ") + a.nr; a.href = `#/ue/${u.n}/a-${a.id}`; a.wo = `Blatt ${u.n}`; TASKS.push(a); });
+  [["praesenz", "P"], ["zusatz", "Z"]].forEach(([key, pre]) => (u[key] || []).forEach(m => {
+    m.id = "m-" + m.nr.replace(".", "-"); m.lab = pre + " " + m.nr; m.href = `#/ue/${u.n}/${m.id}`; m.wo = `Blatt ${u.n}`; MINIS.push(m);
+  }));
+});
+VUE.forEach(v => v.aufgaben.forEach(a => { a.kind = "vu"; a.lab = "VÜ " + a.nr; a.href = `#/vu/${v.n}/a-${a.id}`; a.wo = `Vortragsübung ${v.n}`; TASKS.push(a); }));
+TESTATE.forEach(t => t.aufgaben.forEach(a => { a.kind = "te"; a.lab = `T${t.n} A${a.nr}`; a.href = `#/testat/${t.n}/a-${a.id}`; a.wo = `Testat ${t.n}`; TASKS.push(a); }));
+const tasksFor = id => TASKS.filter(a => (a.stoff || []).includes(id));
+const tasksRez = key => TASKS.filter(a => (a.rez || []).includes(key));
+const taskLink = a => `<a class="tl k-${a.kind}" href="${a.href}"><span class="tlb">${a.lab}</span><span>${a.t}</span></a>`;
+const stoffLinks = ids => (ids || []).filter(id => STOFF[id]).map(id => `<a href="#/stoff/${id}">${id} ${STOFF[id].t}</a>`).join(" · ");
+
+/* ---------- Datei-Slots ---------- */
+const UE_SLOTS = [
+  { key:"blatt",    cls:"s-aufgabe",  icon:"📄", label:"Aufgabenblatt", empty:"fehlt" },
+  { key:"loesung",  cls:"s-loesung",  icon:"✅", label:"Musterlösung",  empty:"noch keine" },
+  { key:"abgabe",   cls:"s-abgabe",   icon:"📤", label:"Meine Abgabe",  empty:"keine Abgabe" },
+  { key:"feedback", cls:"s-feedback", icon:"🧑‍🏫", label:"Korrektur",     empty:"noch keine" }
+];
+const TWO_SLOTS = [UE_SLOTS[0], UE_SLOTS[1]];
+function slotGrid(m, slots, cls){
+  return `<div class="slots${slots.length === 2 ? " two" : ""}${cls ? " " + cls : ""}">` + slots.map(s => {
+    const f = m[s.key], inner = `<span class="si">${s.icon}</span><span class="sl">${s.label}</span>`;
+    return f ? `<a class="slot on ${s.cls}" href="${fileHref(f)}" target="_blank" rel="noopener" title="${esc(f)}">${inner}</a>`
+             : `<span class="slot off" aria-disabled="true">${inner}<small>${s.empty}</small></span>`;
+  }).join("") + `</div>`;
+}
+
+/* ---------- Mindmap: radialer Drill-down (eigener schlanker SVG-Renderer, wie bei Analysis 1) ---------- */
+function RadialMap(svg, opts){
+  const W = 1000, H = 560, CX = W/2, CY = H/2;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let root = null, path = [];
+  const cur = () => path.reduce((nd, i) => nd.children[i], root);
+  function wrap(t, max){
+    const words = String(t).split(/\s+/), lines = [];
+    let line = "";
+    for(const w of words){
+      if(line && (line + " " + w).length > max){ lines.push(line); line = w; }
+      else line = line ? line + " " + w : w;
+    }
+    if(line) lines.push(line);
+    if(lines.length > 4){ const l = lines.slice(0, 4); l[3] = l[3] + " …"; return l; }
+    return lines;
+  }
+  function box(nd, x, y, kind, i, maxc){
+    const lines = wrap(nd.label, maxc), fs = kind === "center" ? 15 : 13, lh = fs + 4, sub = nd.sub || "";
+    const textW = Math.max(...lines.map(l => l.length)) * fs * 0.58, subW = sub.length * 10.5 * 0.56;
+    const minW = kind === "center" ? 170 : 104, maxW = kind === "center" ? 290 : 224;
+    const w = Math.round(Math.min(maxW, Math.max(minW, Math.max(textW, subW) + 30)));
+    const h = lines.length * lh + (sub ? 16 : 0) + 18, top = -h/2 + 9;
+    let s = `<g class="mm-node ${kind}" data-i="${i}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" style="--c:${nd.color}" tabindex="0" role="button">`;
+    s += `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`;
+    s += `<text>` + lines.map((l, k) => `<tspan x="0" y="${(top + k*lh + lh/2 + fs*0.36).toFixed(1)}">${esc(l)}</tspan>`).join("") + `</text>`;
+    if(sub) s += `<text class="mm-sub" x="0" y="${(top + lines.length*lh + 8 + 10.5*0.36).toFixed(1)}">${esc(sub)}</text>`;
+    return s + `</g>`;
+  }
+  function render(){
+    const c = cur(), kids = c.children || [], n = kids.length;
+    const rx = n <= 3 ? 270 : n <= 6 ? 335 : n <= 8 ? 370 : 392, ry = n <= 3 ? 165 : n <= 6 ? 190 : 208, maxc = n > 8 ? 16 : 21;
+    let edges = "", nodes = "";
+    kids.forEach((k, i) => {
+      const a = -Math.PI/2 + 2*Math.PI*i/n, x = CX + rx*Math.cos(a), y = CY + ry*Math.sin(a);
+      edges += `<path class="mm-edge" style="--c:${k.color}" d="M${CX},${CY} L${x.toFixed(1)},${y.toFixed(1)}"/>`;
+      nodes += box(k, x, y, (k.children && k.children.length) ? "branch" : "leaf", i, maxc);
+    });
+    svg.innerHTML = edges + box(c, CX, CY, "center", -1, 20) + nodes;
+    if(opts.onChange){
+      const chain = [root]; let nd = root;
+      for(const i of path){ nd = nd.children[i]; chain.push(nd); }
+      opts.onChange(chain, path.slice());
+    }
+  }
+  function activate(g){
+    const i = +g.dataset.i;
+    if(i < 0){ if(path.length){ path.pop(); render(); } return; }
+    const k = cur().children[i];
+    if(k.children && k.children.length){ path.push(i); render(); }
+    else if(k.href){ location.hash = k.href; }
+  }
+  svg.addEventListener("click", e => { const g = e.target.closest(".mm-node"); if(g) activate(g); });
+  svg.addEventListener("keydown", e => {
+    const g = e.target.closest && e.target.closest(".mm-node");
+    if(g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); activate(g); }
+  });
+  return {
+    set(r, p){
+      root = r; path = [];
+      for(const i of (p || [])){ const c = cur(); if(c.children && c.children[i] && c.children[i].children) path.push(i); else break; }
+      render();
+    },
+    up(){ if(path.length){ path.pop(); render(); } }
+  };
+}
+function themaTree(){
+  return { label:"Lineare Algebra 1", sub:`${TEILE.length} Teile · ${THEMEN.length} Themen`, color:"var(--accent)",
+    children: TEILE.map(tl => ({ label:`Teil ${tl.id} · ${tl.t}`, sub:`${tl.themen.length} Themen`, color:tl.col,
+      children: tl.themen.map(id => { const s = STOFF[id];
+        return { label:`${id} ${s.t}`, sub:`${s.karten.length} Karten`, color:tl.col,
+          children: [{ label:"Thema öffnen", sub:"ganze Seite →", color:tl.col, href:`#/stoff/${id}` }]
+            .concat(s.karten.map(k => ({ label:k.n, sub:TYP[k.y].l, color:TYP[k.y].c, href:k.href }))) };
+      }) })) };
+}
+function typTree(){
+  const byTeil = pred => TEILE.map(tl => {
+    const ks = KARTEN.filter(k => k.thema.teil === tl && pred(k));
+    return { label:`Teil ${tl.id} · ${tl.t}`, sub:`${ks.length} Karten`, color:tl.col,
+      children: ks.map(k => ({ label:k.n, sub:`${k.thema.id} ${k.thema.t}`, color:tl.col, href:k.href })) };
+  }).filter(n => n.children.length);
+  const cnt = pred => KARTEN.filter(pred).length;
+  return { label:"Nach Typ", sub:"Definitionen · Sätze · Techniken · Rezepte", color:"var(--accent)", children:[
+    { label:"Definitionen", sub:`${cnt(k => k.y === "def")} Karten`, color:TYP.def.c, children:byTeil(k => k.y === "def") },
+    { label:"Sätze", sub:`${cnt(k => k.y === "satz")} Karten`, color:TYP.satz.c, children:byTeil(k => k.y === "satz") },
+    { label:"Techniken und Beispiele", sub:`${cnt(k => k.y === "technik" || k.y === "bsp")} Karten`, color:TYP.technik.c, children:byTeil(k => k.y === "technik" || k.y === "bsp") },
+    { label:"Rezepte", sub:`${REZEPTE.length} Schritt-für-Schritt`, color:"var(--s2)",
+      children: RGRUPPEN.map((g, i) => ({ label:g[0], sub:"Rezepte", color:g[1],
+        children: REZEPTE.filter(r => r.g === i).map(r => ({ label:r.title, sub:r.tag, color:g[1], href:`#/rezept/${r.key}` })) })) }
+  ] };
+}
+let MM_MODE = "thema";
+const MM_PATH = { thema:[], typ:[] };
+function initMindmap(){
+  const svg = document.getElementById("mmsvg");
+  if(!svg) return;
+  const crumbEl = document.getElementById("mmcrumb"), back = document.getElementById("mmback");
+  const map = RadialMap(svg, { onChange(chain, p){
+    MM_PATH[MM_MODE] = p;
+    crumbEl.innerHTML = chain.map((n, i) => i === chain.length - 1 ? `<b>${esc(n.label)}</b>` : esc(n.label)).join(" › ");
+    back.disabled = chain.length <= 1;
+  }});
+  const load = () => map.set(MM_MODE === "thema" ? themaTree() : typTree(), MM_PATH[MM_MODE]);
+  document.querySelectorAll("#mmseg button").forEach(b => {
+    b.classList.toggle("on", b.dataset.m === MM_MODE);
+    b.addEventListener("click", () => {
+      MM_MODE = b.dataset.m;
+      document.querySelectorAll("#mmseg button").forEach(x => x.classList.toggle("on", x === b));
+      load();
+    });
+  });
+  back.addEventListener("click", () => map.up());
+  load();
+}
+
+/* ---------- Startseite ---------- */
+function renderHome(){
+  let h = `<section class="hero"><h1>Übersicht Lineare Algebra 1 <span class="sem">[W26/27]</span></h1>
+    <p>Oben nach <b>Bereich</b> einsteigen, darunter <b>Schnellzugriff</b> (Rezepte), <b>Mindmap</b> und <b>Stoff nach Themen</b>.
+    Jede Erklärung gibt es als <b>Kurzform</b> (Idee · Definition · Skizze · Wozu) und auf Klick als <b>Langform</b>.</p></section>`;
+
+  h += `<h2 class="sechead">🎯 Nach Bereich</h2><div class="areas">` + BEREICHE.map(b =>
+    `<a class="area${b.main ? " main" : ""}" style="--c:var(--c-${b.key})" href="#/bereich/${b.key}">${b.badge ? `<span class="badge">${b.badge}</span>` : ""}<span class="ai">${b.icon}</span>
+      <span class="at">${b.title}</span><span class="as">${b.tag}</span></a>`).join("") + `</div>`;
+
+  h += `<h2 class="sechead">⚡ Schnellzugriff — Rezepte</h2>
+    <p class="sub">Einstieg nach Fertigkeit: das Vorgehen in wenigen Schritten, ein Muster zum Abschreiben und alle passenden Aufgaben (Zahl rechts).</p>
+    <div class="hleg">${RGRUPPEN.map(g => `<span><i style="--hc:${g[1]}"></i>${g[0]}</span>`).join("")}</div>
+    <div class="htiles">` + REZEPTE.map(r => { const k = tasksRez(r.key).length;
+      return `<a class="htile" style="--hc:${RGRUPPEN[r.g][1]}" href="#/rezept/${r.key}"><span class="hi">${r.icon}</span>
+        <span class="hb"><span class="ht">${r.title}</span><small>${r.tag}</small></span>${k ? `<span class="hs">${k} Aufg.</span>` : ""}</a>`;
+    }).join("") + `</div>`;
+
+  h += `<h2 class="sechead">🧠 Mindmap</h2>
+    <p class="sub"><b>Nach Thema</b>: die Stoffgliederung zum Durchklicken. <b>Nach Typ</b>: alle Definitionen, Sätze, Techniken und Rezepte.</p>
+    <div class="mapbox">
+      <div class="mapbar">
+        <div class="seg" id="mmseg"><button data-m="thema">📚 Nach Thema</button><button data-m="typ">🧰 Nach Typ</button></div>
+        <button class="btn sm" id="mmback" disabled>← zurück</button>
+        <span class="mmcrumb" id="mmcrumb"></span>
+      </div>
+      <div class="mapwrap"><svg class="mm" id="mmsvg" role="group" aria-label="Mindmap"></svg></div>
+      <div class="maphint">Ast anklicken: eine Ebene tiefer · Mitte anklicken: zurück · Blätter öffnen die zugehörige Seite</div>
+    </div>`;
+
+  h += `<h2 class="sechead">📚 Stoff nach Themen</h2>
+    <p class="sub">Eigene Gliederung in vier Teilen. Pro Thema wenige Karten; rechts die Zahl der Karten und der passenden Aufgaben.</p>
+    <div class="chlist">` + TEILE.map(tl =>
+      `<div class="chblock" style="--c:${tl.col}"><div class="chhead"><span class="chnum">${tl.id}</span><span class="cht">${tl.t}</span></div>` +
+      tl.themen.map(id => { const s = STOFF[id], nt = tasksFor(id).length;
+        return `<a class="secrow" href="#/stoff/${id}"><span class="snum">${id}</span><span>${s.t}</span><span class="sx">${s.karten.length} Karten${nt ? ` · ${nt} Aufg.` : ""}</span></a>`;
+      }).join("") + `</div>`).join("") + `</div>`;
+
+  app.innerHTML = h;
+  initMindmap();
+}
+
+/* ---------- Stoff: Thema mit Karten (Kurzform + Langform) ---------- */
+function renderKarte(k){
+  const ty = TYP[k.y];
+  const vis = k.fig ? (FIG[k.fig] ? FIG[k.fig]() : `<div class="mini">Skizze „${esc(k.fig)}“ fehlt</div>`) : (k.mini ? `<div class="mini">${k.mini}</div>` : "");
+  const fig = vis ? `<figure class="kkf">${vis}${k.figc ? `<figcaption>${k.figc}</figcaption>` : ""}</figure>` : "";
+  const lang = (k.lang || []).map(b => `<div class="lr ${b[0].toLowerCase()}"><span class="lbl">${b[0]}</span><div>${b[1]}</div></div>`).join("");
+  return `<article class="kk" id="k-${k.id}" style="--c:${ty.c}">
+    <div class="kkh"><span class="sty">${ty.l}</span><h3>${k.n}</h3>${lang ? `<button class="btn sm lfbtn" data-act="lf" aria-expanded="false">Langform ▾</button>` : ""}</div>
+    <div class="kkg${fig ? "" : " nofig"}">
+      <div class="kr i"><span class="lbl">Idee</span><div>${k.idee}</div></div>
+      <div class="kr d"><span class="lbl">${ty.r}</span><div>${k.def}</div></div>
+      <div class="kr w"><span class="lbl">Wozu</span><div>${k.wozu}</div></div>
+      ${fig}
+    </div>
+    ${lang ? `<div class="kkl" hidden>${lang}</div>` : ""}
+  </article>`;
+}
+function renderStoff(id){
+  const s = STOFF[id];
+  if(!s){ renderHome(); return; }
+  const i = THEMEN.indexOf(s), prev = THEMEN[i - 1], next = THEMEN[i + 1];
+  const rz = REZEPTE.filter(r => (r.themen || []).includes(id)), ts = tasksFor(id);
+  const wochen = VL.filter(w => w.stoff.includes(id)).map(w => w.n);
+  let h = crumbs([["#/", "Übersicht"], [null, `Teil ${s.teil.id} · ${s.teil.t}`], [null, `${id} ${s.t}`]]) +
+    `<div class="titlebar sk" style="--c:${s.teil.col}"><div class="ic">${id}</div><h1>${s.t}</h1>${wochen.length ? `<a class="pill" href="#/bereich/vl" style="text-decoration:none">Vorlesung: Woche ${wochen.join(", ")}</a>` : ""}</div>
+     <div class="kern"><span class="lbl" style="--fc:var(--s3)">Worum geht es</span>${s.kern}</div>
+     <div class="ctl"><button class="btn sm" data-act="lfall">Alle Langformen aufklappen</button></div>` +
+    s.karten.map(renderKarte).join("");
+  if(rz.length) h += `<div class="blockh">Rezepte dazu</div><div class="linkgrid">` +
+    rz.map(r => `<a class="tl" style="--kc:${RGRUPPEN[r.g][1]}" href="#/rezept/${r.key}"><span class="tlb">${r.icon}</span><span>${r.title}</span></a>`).join("") + `</div>`;
+  if(ts.length) h += `<div class="blockh">Aufgaben dazu <small>Hausaufgaben · Vortragsübung · Testat</small></div><div class="linkgrid">` + ts.map(taskLink).join("") + `</div>`;
+  h += `<div class="pn">${prev ? `<a href="#/stoff/${prev.id}">← ${prev.id} ${prev.t}</a>` : "<span></span>"}${next ? `<a href="#/stoff/${next.id}">${next.id} ${next.t} →</a>` : "<span></span>"}</div>`;
+  app.innerHTML = h;
+}
+
+/* ---------- Aufgaben ---------- */
+function renderTask(a){
+  const teile = (a.teile || []).map(p =>
+    `<details class="teil" id="a-${a.id}-${p.k.replace(/[^a-z0-9]/gi, "").toLowerCase()}"><summary><span class="tk">${p.k}</span><span class="ta">${p.auf}</span><span class="sh">Lösung</span></summary>
+      <div class="teilb">${p.b}${p.merk ? `<div class="merk"><span class="lbl">Merke</span>${p.merk}</div>` : ""}</div></details>`).join("");
+  const sol = a.b ? `<details class="teil" id="a-${a.id}-l"><summary><span class="tk">Lösung</span><span class="ta"></span><span class="sh">zeigen</span></summary><div class="teilb">${a.b}</div></details>` : "";
+  const links = [stoffLinks(a.stoff)].concat((a.rez || []).filter(k => REZ[k]).map(k => `<a href="#/rezept/${k}">Rezept: ${REZ[k].title}</a>`)).filter(Boolean).join(" · ");
+  return `<details class="task k-${a.kind}" id="a-${a.id}">
+    <summary><span class="tnr">${a.lab}</span><span class="tt">${a.t}</span>${a.p ? `<span class="tp">${a.p}</span>` : ""}</summary>
+    <div class="taskb">
+      <div class="ctl"><button class="btn sm" data-act="alle">Alle Lösungen aufklappen</button></div>
+      <div class="tq"><span class="lbl">Aufgabe</span>${a.auf}</div>
+      ${a.idee ? `<div class="idee"><span class="lbl">Idee</span>${a.idee}</div>` : ""}
+      ${teile}${sol}
+      ${a.merk ? `<div class="merk"><span class="lbl">Merke</span>${a.merk}</div>` : ""}
+      ${links ? `<div class="tlinks"><span class="lbl">Dazu</span><span>${links}</span></div>` : ""}
+    </div></details>`;
+}
+const renderMinis = list => `<div class="minis">` + list.map(m =>
+  `<details class="mini k-pz" id="${m.id}"><summary><span class="tnr">${m.lab}</span><span>${m.t}</span></summary><div>${m.h}</div></details>`).join("") + `</div>`;
+
+/* ---------- Punkte der Hausaufgaben (nur in diesem Browser gespeichert) ---------- */
+const PKT_KEY = "la1-punkte";
+function pktLoad(){ try{ return JSON.parse(localStorage.getItem(PKT_KEY)) || {}; }catch(e){ return {}; } }
+function pktHtml(){
+  const p = pktLoad(), got = UEB.filter(u => (u.haus || []).length && p[u.n] != null && p[u.n] !== "");
+  const sum = got.reduce((s, u) => s + (+p[u.n] || 0), 0), max = got.length * 20, pct = max ? Math.round(1000 * sum / max) / 10 : 0;
+  return `<div class="pbar${pct >= 50 && max ? " ok" : ""}"><i style="width:${Math.min(100, pct)}%"></i><b title="50 %"></b></div>
+    <div class="ptxt">${max ? `<b>${sum} von ${max} Punkten</b> (${String(pct).replace(".", ",")} %) aus ${got.length} eingetragenen Blättern — der Strich markiert 50 %.` : "Noch keine Punkte eingetragen — Felder in den Karten unten ausfüllen."}</div>`;
+}
+
+/* ---------- Bereiche ---------- */
+function renderBereich(key){
+  const b = BEREICHE.find(x => x.key === key);
+  if(!b){ renderHome(); return; }
+  let h = crumbs([["#/", "Übersicht"], [null, b.title]]) + `<div class="titlebar" style="--c:var(--c-${key})"><div class="ic">${b.icon}</div><h1>${b.title}</h1>${b.badge ? `<span class="pill">${b.badge}</span>` : ""}</div>`;
+
+  if(key === "ue"){
+    const p = pktLoad();
+    h += `<p class="lead">Die Hausaufgaben der Übungsblätter sind die Voraussetzung für die Klausurzulassung: pro Blatt zwei Aufgaben zu je 10 Punkten, Abgabe montags 12 Uhr über ILIAS.
+      Jedes Blatt hat eine eigene Seite mit ausgearbeiteten Hausaufgaben; Präsenz- und Zusatzaufgaben stehen dort mit Ansatz und Ergebnis.</p>
+      <div class="pkt"><h2>Punktestand</h2><p>Das genaue Zulassungskriterium steht in ILIAS; auf Blatt 5 wird die Marke „50 % der möglichen Punkte“ genannt. Die Punkte werden nur in diesem Browser gespeichert.</p><div id="pktbox">${pktHtml()}</div></div>
+      <div class="matgrid">` + UEB.map(u => { const m = matOf("ue", u.n), hw = u.haus || [];
+        return `<div class="matcard" id="b-${u.n}" style="--c:var(--c-ue)">
+          <div class="mct"><a href="#/ue/${u.n}">Blatt ${u.n}</a>${u.abgabe ? `<span class="date">Abgabe bis ${u.abgabe}</span>` : `<span class="date">freiwillig</span>`}</div>
+          <div class="mth">${u.themen.join(" · ")}</div>
+          ${slotGrid(m, UE_SLOTS)}
+          ${hw.length ? `<ul>${hw.map(a => `<li><a href="${a.href}" style="text-decoration:none"><b>${a.lab}</b> ${a.t}</a></li>`).join("")}</ul>
+            <div class="prow"><label for="pin-${u.n}">Punkte</label><input class="pin" id="pin-${u.n}" data-n="${u.n}" type="number" min="0" max="30" step="0.5" value="${p[u.n] != null ? esc(p[u.n]) : ""}"> von 20</div>` : ""}
+          <a class="go" href="#/ue/${u.n}">${hw.length ? "Ausarbeitung öffnen →" : "Aufgaben mit Ansatz →"}</a></div>`;
+      }).join("") + `</div>`;
+    const more = MAT.ue.filter(m => !UEB.some(u => u.n === m.n));
+    if(more.length) h += `<div class="blockh">Neu im Ordner, noch nicht ausgearbeitet</div><div class="matgrid">` + more.map(m =>
+      `<div class="matcard" style="--c:var(--c-ue)"><div class="mct">Blatt ${m.n}</div>${slotGrid(m, UE_SLOTS)}</div>`).join("") + `</div>`;
+  }
+  else if(key === "vt"){
+    h += `<p class="lead">Die Aufgaben der Vortragsübungen, kompakt zum Einprägen: Aufgabe → Idee → Lösungsweg → Merke. Lösungen sind eingeklappt — erst selbst überlegen.</p>
+      <div class="matgrid">` + VUE.map(v => { const m = matOf("vu", v.n);
+        return `<div class="matcard" id="b-${v.n}" style="--c:var(--c-vt)">
+          <div class="mct"><a href="#/vu/${v.n}">Vortragsübung ${v.n}</a><span class="date">${v.datum}</span></div>
+          <div class="mth">${v.themen.join(" · ")}</div>
+          ${slotGrid(m, TWO_SLOTS)}
+          <ul>${v.aufgaben.map(a => `<li><a href="${a.href}" style="text-decoration:none"><b>${a.nr}</b> ${a.t}</a></li>`).join("")}</ul>
+          <a class="go" href="#/vu/${v.n}">Ausarbeitung öffnen →</a></div>`;
+      }).join("") + `</div>`;
+    const more = MAT.vu.filter(m => !VUE.some(v => v.n === m.n));
+    if(more.length) h += `<div class="blockh">Neu im Ordner, noch nicht ausgearbeitet</div><div class="matgrid">` + more.map(m =>
+      `<div class="matcard" style="--c:var(--c-vt)"><div class="mct">Vortragsübung ${m.n}</div>${slotGrid(m, TWO_SLOTS)}</div>`).join("") + `</div>`;
+  }
+  else if(key === "te"){
+    h += `<div class="note warn"><b>Nur zum Selbsttest.</b> Die Testate zählen weder für die Zulassung noch für die Note. Sinnvoll nutzen: 45 Minuten ohne Hilfsmittel bearbeiten, dann mit der Lösung vergleichen.</div>
+      <div class="matgrid">` + TESTATE.map(t => { const m = matOf("te", t.n);
+        return `<div class="matcard" id="b-${t.n}" style="--c:var(--c-te)">
+          <div class="mct"><a href="#/testat/${t.n}">Testat ${t.n}</a><span class="date">${t.datum} · ${t.dauer} · ${t.punkte} P</span></div>
+          <div class="mth">${t.themen.join(" · ")}</div>
+          ${slotGrid(m, TWO_SLOTS)}
+          <ul>${t.aufgaben.map(a => `<li><a href="${a.href}" style="text-decoration:none"><b>A${a.nr}</b> ${a.t}</a></li>`).join("")}</ul>
+          <a class="go" href="#/testat/${t.n}">Aufgaben mit Lösung →</a></div>`;
+      }).join("") + `</div>`;
+    const more = MAT.te.filter(m => !TESTATE.some(t => t.n === m.n));
+    if(more.length) h += `<div class="blockh">Neu im Ordner, noch nicht ausgearbeitet</div><div class="matgrid">` + more.map(m =>
+      `<div class="matcard" style="--c:var(--c-te)"><div class="mct">Testat ${m.n}</div>${slotGrid(m, TWO_SLOTS)}</div>`).join("") + `</div>`;
+  }
+  else if(key === "vl"){
+    h += `<p class="lead">Die Tafelbilder der Vorlesung nach Wochen. Die Themen sind in eigenen Worten zusammengefasst und verweisen auf die passenden Stoff-Seiten.</p>
+      <div class="matgrid">` + VL.map(w => { const m = matOf("vl", w.n);
+        return `<div class="matcard" style="--c:var(--c-vl)"><div class="mct">Woche ${w.n}${m.seiten ? `<span class="date">${m.seiten} Tafelbilder</span>` : ""}</div>
+          <ul>${w.th.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="mth" style="margin-top:0">${stoffLinks(w.stoff)}</div>
+          ${(m.tafel || []).length ? m.tafel.map(f => `<a class="go" href="${fileHref(f)}" target="_blank" rel="noopener">📐 Tafelbilder öffnen (PDF)</a>`).join("") : `<span class="mth">Tafelbilder fehlen im Ordner</span>`}</div>`;
+      }).join("") + `</div>`;
+    const more = MAT.vl.filter(m => !VL.some(w => w.n === m.n));
+    if(more.length) h += `<div class="blockh">Neu im Ordner, noch ohne Themenliste</div><div class="matgrid">` + more.map(m =>
+      `<div class="matcard" style="--c:var(--c-vl)"><div class="mct">Woche ${m.n}</div>${(m.tafel || []).map(f => `<a class="go" href="${fileHref(f)}" target="_blank" rel="noopener">📐 Tafelbilder öffnen (PDF)</a>`).join("")}</div>`).join("") + `</div>`;
+  }
+  else if(key === "kl"){
+    const km = MAT.sonst.filter(x => /klausur|pr(ü|ue)fung/i.test(x.ordner + " " + x.datei)), rest = MAT.sonst.filter(x => !km.includes(x));
+    h += `<p class="lead">Zugelassen wird über die <a href="#/bereich/ue">Übungsblätter</a>. Zum Lernen: erst die Rezepte können, dann den Merkzettel abdecken und aufsagen, dann Hausaufgaben und Testat ohne Lösung rechnen.</p>
+      <div class="blockh">Klausurmaterial</div>` +
+      (km.length ? `<div class="linkgrid">` + km.map(x => `<a class="tl" href="${fileHref(x.datei)}" target="_blank" rel="noopener"><span class="tlb">PDF</span><span>${esc(x.datei.split("/").pop())}</span></a>`).join("") + `</div>`
+                 : `<div class="note">Noch kein Klausurmaterial im Ordner. Sobald unter <code>Material/</code> ein Ordner mit „Klausur“ im Namen liegt und das Scan-Skript gelaufen ist, erscheinen die Dateien hier.</div>`) +
+      (rest.length ? `<div class="blockh">Weiteres Material</div><div class="linkgrid">` + rest.map(x => `<a class="tl" href="${fileHref(x.datei)}" target="_blank" rel="noopener"><span class="tlb">${esc(x.ordner || "Datei")}</span><span>${esc(x.datei.split("/").pop())}</span></a>`).join("") + `</div>` : "") +
+      `<div class="blockh">Das muss sitzen: Rezepte</div><div class="linkgrid">` +
+      REZEPTE.map(r => `<a class="tl" style="--kc:${RGRUPPEN[r.g][1]}" href="#/rezept/${r.key}"><span class="tlb">${r.icon}</span><span>${r.title}</span></a>`).join("") + `</div>
+      <div class="blockh">Merkzettel: Definitionen und Sätze auf einen Blick <small>Name anklicken öffnet die Karte</small></div>` +
+      TEILE.map(tl => `<details class="mz" open><summary style="color:${tl.col}">Teil ${tl.id} · ${tl.t}</summary>` +
+        KARTEN.filter(k => k.thema.teil === tl).map(k => `<div class="mzr"><a href="${k.href}"><span class="sty" style="--c:${TYP[k.y].c}">${TYP[k.y].l}</span> ${k.n}</a><div>${k.def}</div></div>`).join("") + `</details>`).join("");
+  }
+  app.innerHTML = h;
+}
+
+function renderUe(n){
+  const u = UEB.find(x => String(x.n) === String(n));
+  if(!u){ renderBereich("ue"); return; }
+  const i = UEB.indexOf(u), prev = UEB[i - 1], next = UEB[i + 1], m = matOf("ue", u.n), hw = u.haus || [];
+  let h = crumbs([["#/", "Übersicht"], ["#/bereich/ue", "Übung"], [null, `Blatt ${u.n}`]]) +
+    `<div class="titlebar" style="--c:var(--c-ue)"><div class="ic">${u.n}</div><h1>Übungsblatt ${u.n} <span class="h1sub">— ${u.themen.join(" · ")}</span></h1>${u.abgabe ? `<span class="pill">Abgabe bis ${u.abgabe}</span>` : `<span class="pill">freiwillig</span>`}</div>
+     <p class="lead">${u.lead || "Hausaufgaben vollständig ausgearbeitet (Lösungen eingeklappt), Präsenz- und Zusatzaufgaben mit Ansatz und Ergebnis."} ${stoffLinks(u.stoff) ? "Stoff: " + stoffLinks(u.stoff) + "." : ""}</p>` +
+    slotGrid(m, UE_SLOTS, "wide");
+  if(hw.length) h += `<div class="blockh">Hausaufgaben <small>zulassungsrelevant · ${hw.length} × 10 Punkte</small></div>` + hw.map(renderTask).join("");
+  if(u.bonus) h += `<div class="blockh">Bonusaufgabe</div>` + renderTask(u.bonus);
+  if((u.praesenz || []).length) h += `<div class="blockh">Präsenzaufgaben <small>Ansatz und Ergebnis</small></div>` + renderMinis(u.praesenz);
+  if((u.zusatz || []).length) h += `<div class="blockh">Zusatzaufgaben <small>zum Weiterüben, ohne Abgabe</small></div>` + renderMinis(u.zusatz);
+  h += `<div class="pn">${prev ? `<a href="#/ue/${prev.n}">← Blatt ${prev.n}</a>` : "<span></span>"}${next ? `<a href="#/ue/${next.n}">Blatt ${next.n} →</a>` : "<span></span>"}</div>`;
+  app.innerHTML = h;
+}
+function renderVu(n){
+  const v = VUE.find(x => String(x.n) === String(n));
+  if(!v){ renderBereich("vt"); return; }
+  const i = VUE.indexOf(v), prev = VUE[i - 1], next = VUE[i + 1], m = matOf("vu", v.n);
+  let h = crumbs([["#/", "Übersicht"], ["#/bereich/vt", "Vortragsübung"], [null, `VÜ ${v.n}`]]) +
+    `<div class="titlebar" style="--c:var(--c-vt)"><div class="ic">${v.n}</div><h1>Vortragsübung ${v.n} <span class="h1sub">— ${v.themen.join(" · ")}</span></h1><span class="pill">${v.datum}</span></div>
+     <p class="lead">Aufgabe sinngemäß wie auf dem Blatt, dann Idee und Lösungsweg. ${stoffLinks(v.stoff) ? "Stoff: " + stoffLinks(v.stoff) + "." : ""}</p>` +
+    slotGrid(m, TWO_SLOTS, "wide") + (v.vorab ? `<div class="note">${v.vorab}</div>` : "") + v.aufgaben.map(renderTask).join("");
+  h += `<div class="pn">${prev ? `<a href="#/vu/${prev.n}">← Vortragsübung ${prev.n}</a>` : "<span></span>"}${next ? `<a href="#/vu/${next.n}">Vortragsübung ${next.n} →</a>` : "<span></span>"}</div>`;
+  app.innerHTML = h;
+}
+function renderTestat(n){
+  const t = TESTATE.find(x => String(x.n) === String(n));
+  if(!t){ renderBereich("te"); return; }
+  const m = matOf("te", t.n);
+  app.innerHTML = crumbs([["#/", "Übersicht"], ["#/bereich/te", "Testate"], [null, `Testat ${t.n}`]]) +
+    `<div class="titlebar" style="--c:var(--c-te)"><div class="ic">${t.n}</div><h1>Testat ${t.n} <span class="h1sub">— ${t.themen.join(" · ")}</span></h1><span class="pill">nur Selbsttest</span></div>
+     <p class="lead">${t.datum} · ${t.dauer} · ${t.punkte} Punkte · keine Hilfsmittel. Zählt nicht — gut als Probelauf: erst rechnen, dann aufklappen.</p>` +
+    slotGrid(m, TWO_SLOTS, "wide") + t.aufgaben.map(renderTask).join("");
+}
+
+/* ---------- Rezepte ---------- */
+function renderRezept(key){
+  const r = REZ[key];
+  if(!r){ renderHome(); return; }
+  const col = RGRUPPEN[r.g][1], ts = tasksRez(key), i = REZEPTE.indexOf(r), prev = REZEPTE[i - 1], next = REZEPTE[i + 1];
+  let h = crumbs([["#/", "Übersicht"], [null, "Rezepte"], [null, r.title]]) +
+    `<div class="titlebar" style="--c:${col}"><div class="ic">${r.icon}</div><h1>${r.title}</h1><span class="pill">${RGRUPPEN[r.g][0]}</span></div>
+     <p class="lead">${r.wann}</p>
+     <div class="rz" style="--c:${col}"><ol>${r.schritte.map(s => `<li><div>${s}</div></li>`).join("")}</ol></div>` +
+    (r.muster ? `<div class="muster"><span class="lbl" style="--fc:var(--s7)">Muster</span>${r.muster}</div>` : "") +
+    (r.fallen ? `<div class="fallen"><span class="lbl" style="--fc:var(--s2)">Typische Fallen</span><ul>${r.fallen.map(f => `<li>${f}</li>`).join("")}</ul></div>` : "");
+  if(stoffLinks(r.themen)) h += `<div class="tlinks"><span class="lbl">Stoff</span><span>${stoffLinks(r.themen)}</span></div>`;
+  if(ts.length) h += `<div class="blockh">Aufgaben, in denen das vorkommt</div><div class="linkgrid">` + ts.map(taskLink).join("") + `</div>`;
+  h += `<div class="pn">${prev ? `<a href="#/rezept/${prev.key}">← ${prev.title}</a>` : "<span></span>"}${next ? `<a href="#/rezept/${next.key}">${next.title} →</a>` : "<span></span>"}</div>`;
+  app.innerHTML = h;
+}
+
+/* ---------- Design-Notizen ---------- */
+function renderNotizen(){
+  const grp = [["offen", "Offen — noch umzusetzen", "var(--s2)"], ["behalten", "Behalten — Leitlinien, nicht ändern", "var(--te)"], ["erledigt", "Erledigt", "var(--muted)"]];
+  let h = crumbs([["#/", "Übersicht"], [null, "Design-Notizen"]]) +
+    `<div class="titlebar"><div class="ic">📝</div><h1>Design-Notizen</h1></div>
+     <p class="lead">Gesammelte Layout-Wünsche und Leitlinien dieser Seite. „Offen“ wird erst auf Ansage umgesetzt; danach wandert der Eintrag nach „Erledigt“.</p>`;
+  for(const [key, title, col] of grp){
+    const items = DESIGN_NOTES.filter(n => n.s === key);
+    h += `<div class="blockh">${title} (${items.length})</div>` + (items.length ? items.map(n =>
+      `<div class="dnote" style="--c:${col}"><span class="dst">${n.s === "erledigt" ? "erledigt " + n.e : "notiert " + n.d}</span><h3>${n.t}</h3><p>${n.x}</p></div>`).join("")
+      : `<div class="note">Derzeit nichts offen.</div>`);
+  }
+  app.innerHTML = h;
+}
+
+/* ---------- Klicks innerhalb der Seite: Langform, alle Lösungen, Punkte ---------- */
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if(!b) return;
+  if(b.dataset.act === "lf"){
+    const box = b.closest(".kk").querySelector(".kkl"), open = box.hidden;
+    box.hidden = !open; b.textContent = open ? "Langform ▴" : "Langform ▾"; b.setAttribute("aria-expanded", open);
+  }
+  else if(b.dataset.act === "lfall"){
+    const boxes = [...app.querySelectorAll(".kkl")], open = boxes.some(x => x.hidden);
+    boxes.forEach(x => { x.hidden = !open; });
+    app.querySelectorAll(".lfbtn").forEach(x => { x.textContent = open ? "Langform ▴" : "Langform ▾"; x.setAttribute("aria-expanded", open); });
+    b.textContent = open ? "Alle Langformen einklappen" : "Alle Langformen aufklappen";
+  }
+  else if(b.dataset.act === "alle"){
+    const ts = [...b.closest(".task").querySelectorAll(".teil")], open = ts.some(x => !x.open);
+    ts.forEach(x => { x.open = open; });
+    b.textContent = open ? "Alle Lösungen einklappen" : "Alle Lösungen aufklappen";
+  }
+});
+app.addEventListener("input", e => {
+  if(!e.target.matches(".pin")) return;
+  const p = pktLoad(), v = e.target.value.trim();
+  if(v === "") delete p[e.target.dataset.n]; else p[e.target.dataset.n] = v;
+  try{ localStorage.setItem(PKT_KEY, JSON.stringify(p)); }catch(err){}
+  const box = document.getElementById("pktbox");
+  if(box) box.innerHTML = pktHtml();
+});
+
+/* ---------- Router ---------- */
+function scrollToAnchor(anchor){
+  const el = document.getElementById(anchor);
+  if(!el) return;
+  for(let d = el; d; d = d.parentElement && d.parentElement.closest("details")) if(d.tagName === "DETAILS") d.open = true;
+  el.scrollIntoView({ block:"start" });
+  const fl = el.closest(".task, .kk, .matcard, .mini");
+  if(fl){ fl.classList.remove("flash"); void fl.offsetWidth; fl.classList.add("flash"); }
+}
+let VIEW = null;
+function show(hash){
+  const p = hash.split("/");
+  if(p[0] === "bereich") renderBereich(p[1]);
+  else if(p[0] === "stoff") renderStoff(p[1]);
+  else if(p[0] === "ue") renderUe(p[1]);
+  else if(p[0] === "vu") renderVu(p[1]);
+  else if(p[0] === "testat") renderTestat(p[1]);
+  else if(p[0] === "rezept") renderRezept(p[1]);
+  else if(p[0] === "notizen") renderNotizen();
+  else renderHome();
+  typeset(app);
+}
+function route(){
+  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), p = hash.split("/");
+  const view = p.slice(0, 2).join("/") || "home", anchor = p[2] || null;      /* Sprungmarken: #/stoff/C2/k-uvr · #/ue/3/a-h3a4 · #/bereich/ue/b-3 */
+  if(view === VIEW && anchor){ scrollToAnchor(anchor); return; }
+  VIEW = view;
+  show(hash);
+  if(anchor) setTimeout(() => scrollToAnchor(anchor), 30); else window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Suche ---------- */
+const SEARCH_IX = [];
+BEREICHE.forEach(b => SEARCH_IX.push({ label:b.title, tag:"Bereich", href:`#/bereich/${b.key}` }));
+SEARCH_IX.push({ label:"Design-Notizen", tag:"Layout-Wünsche und Leitlinien", href:"#/notizen" });
+THEMEN.forEach(s => SEARCH_IX.push({ label:`${s.id} ${s.t}`, tag:`Stoff · Teil ${s.teil.id} ${s.teil.t}`, href:`#/stoff/${s.id}` }));
+KARTEN.forEach(k => SEARCH_IX.push({ label:k.n, tag:`${TYP[k.y].l} · ${k.thema.id} ${k.thema.t}`, href:k.href, extra:k.such || "" }));
+REZEPTE.forEach(r => SEARCH_IX.push({ label:r.title, tag:"Rezept · " + r.tag, href:`#/rezept/${r.key}` }));
+UEB.forEach(u => SEARCH_IX.push({ label:`Übungsblatt ${u.n}`, tag:"Übung · " + u.themen.join(" · "), href:`#/ue/${u.n}` }));
+VUE.forEach(v => SEARCH_IX.push({ label:`Vortragsübung ${v.n}`, tag:"Vortragsübung · " + v.themen.join(" · "), href:`#/vu/${v.n}` }));
+TESTATE.forEach(t => SEARCH_IX.push({ label:`Testat ${t.n}`, tag:"Testat (nur Selbsttest) · " + t.themen.join(" · "), href:`#/testat/${t.n}` }));
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/\\\(|\\\)/g, "");
+TASKS.forEach(a => SEARCH_IX.push({ label:`${a.lab} · ${plain(a.t)}`, tag:`${a.wo} · ${a.kind === "ha" ? "Hausaufgabe" : a.kind === "vu" ? "Aufgabe" : "Testataufgabe"}`, href:a.href }));
+MINIS.forEach(m => SEARCH_IX.push({ label:`${m.lab} · ${plain(m.t)}`, tag:`${m.wo} · ${m.lab[0] === "P" ? "Präsenzaufgabe" : "Zusatzaufgabe"}`, href:m.href }));
+VL.forEach(w => SEARCH_IX.push({ label:`Vorlesung Woche ${w.n}`, tag:"Tafelbilder · " + w.th.join(" · "), href:"#/bereich/vl" }));
+
+const si = document.getElementById("search"), res = document.getElementById("results");
+let selIdx = -1;
+function showResults(items){
+  if(!items.length){ res.classList.remove("show"); res.innerHTML = ""; return; }
+  res.innerHTML = items.map((it, i) => `<a href="${it.href}" data-i="${i}"><div>${esc(it.label)}</div><div class="tag">${esc(it.tag)}</div></a>`).join("");
+  res.classList.add("show"); selIdx = -1;
+}
+si.addEventListener("input", () => {
+  const q = si.value.trim().toLowerCase();
+  if(!q){ showResults([]); return; }
+  const terms = q.split(/\s+/);
+  showResults(SEARCH_IX.filter(it => { const hay = (it.label + " " + it.tag + " " + (it.extra || "")).toLowerCase(); return terms.every(w => hay.includes(w)); }).slice(0, 14));
+});
+si.addEventListener("keydown", e => {
+  const links = [...res.querySelectorAll("a")];
+  if(e.key === "ArrowDown"){ e.preventDefault(); selIdx = Math.min(selIdx + 1, links.length - 1); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); selIdx = Math.max(selIdx - 1, 0); }
+  else if(e.key === "Enter"){ const a = links[Math.max(selIdx, 0)]; if(a){ location.hash = a.getAttribute("href"); si.value = ""; showResults([]); si.blur(); } return; }
+  else if(e.key === "Escape"){ si.value = ""; showResults([]); return; }
+  else return;
+  links.forEach((a, i) => a.classList.toggle("active", i === selIdx));
+});
+res.addEventListener("mousedown", e => { if(e.target.closest("a")){ si.value = ""; setTimeout(() => showResults([]), 0); } });
+document.addEventListener("click", e => { if(!e.target.closest(".search")) showResults([]); });
+
+/* ---------- Theme, Nach-oben, Fuß ---------- */
+const themeBtn = document.getElementById("theme");
+function applyTheme(t){ document.documentElement.setAttribute("data-theme", t); themeBtn.textContent = t === "dark" ? "☀️" : "🌙"; }
+let savedTheme = "light";
+try{ savedTheme = localStorage.getItem("la1-theme") || "light"; }catch(e){}
+applyTheme(savedTheme);
+themeBtn.addEventListener("click", () => {
+  const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  try{ localStorage.setItem("la1-theme", t); }catch(e){}
+  applyTheme(t);
+});
+const toTop = document.getElementById("totop");
+window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 700), { passive:true });
+toTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
+document.getElementById("foot").innerHTML = `Dateilinks: Stand ${esc(MAT.stand || "unbekannt")} · ${THEMEN.length} Themen · ${KARTEN.length} Karten · ${TASKS.length} ausgearbeitete Aufgaben · Doku: <code>website_data/WORKFLOW.md</code>`;
+
+/* ---------- Selbstprüfung: in der Browser-Konsole  await siteCheck()  aufrufen (siehe WORKFLOW.md) ---------- */
+function hashOk(href){
+  const p = decodeURIComponent(href.replace(/^#\/?/, "")).split("/"), a = p[2];
+  const anchorOk = ids => !a || ids.includes(a);
+  if(!p[0]) return true;
+  if(p[0] === "notizen") return true;
+  if(p[0] === "bereich") return BEREICHE.some(b => b.key === p[1]);
+  if(p[0] === "stoff") return !!STOFF[p[1]] && anchorOk(STOFF[p[1]].karten.map(k => "k-" + k.id));
+  if(p[0] === "rezept") return !!REZ[p[1]];
+  if(p[0] === "ue"){ const u = UEB.find(x => String(x.n) === p[1]); return !!u && anchorOk((u.haus || []).concat(u.bonus ? [u.bonus] : []).map(x => "a-" + x.id).concat((u.praesenz || []).concat(u.zusatz || []).map(m => m.id))); }
+  if(p[0] === "vu"){ const v = VUE.find(x => String(x.n) === p[1]); return !!v && anchorOk(v.aufgaben.map(x => "a-" + x.id)); }
+  if(p[0] === "testat"){ const t = TESTATE.find(x => String(x.n) === p[1]); return !!t && anchorOk(t.aufgaben.map(x => "a-" + x.id)); }
+  return false;
+}
+window.siteCheck = async function(){
+  const routes = ["", "notizen"].concat(BEREICHE.map(b => "bereich/" + b.key), THEMEN.map(s => "stoff/" + s.id), REZEPTE.map(r => "rezept/" + r.key),
+    UEB.map(u => "ue/" + u.n), VUE.map(v => "vu/" + v.n), TESTATE.map(t => "testat/" + t.n));
+  const rep = { seiten:routes.length, katexFehler:[], kaputteLinks:[], doppelteIds:[], fehlendeSkizzen:KARTEN.filter(k => k.fig && !FIG[k.fig]).map(k => k.fig), fehlendeDateien:[], dateien:0 };
+  const files = new Set();
+  for(const r of routes){
+    show(r);
+    app.querySelectorAll(".katex-error").forEach(x => rep.katexFehler.push(r + ": " + (x.getAttribute("title") || x.textContent).slice(0, 140)));
+    const seen = new Set();
+    app.querySelectorAll("[id]").forEach(x => { if(seen.has(x.id)) rep.doppelteIds.push(r + ": " + x.id); seen.add(x.id); });
+    app.querySelectorAll("a[href]").forEach(x => { const hr = x.getAttribute("href");
+      if(hr.startsWith("#")){ if(!hashOk(hr)) rep.kaputteLinks.push(r + " → " + hr); } else files.add(hr); });
+  }
+  rep.dateien = files.size;
+  if(location.protocol.startsWith("http")) for(const f of files){
+    try{ const x = await fetch(f, { method:"HEAD" }); if(!x.ok) rep.fehlendeDateien.push(decodeURIComponent(f)); }catch(e){ rep.fehlendeDateien.push(decodeURIComponent(f)); }
+  }
+  VIEW = null; route();
+  return rep;
+};
+
+typeset(document.querySelector(".brand"));
+route();
+</script>
+</body>
+</html>
